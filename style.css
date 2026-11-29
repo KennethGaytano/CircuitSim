@@ -125,7 +125,7 @@ nav button[aria-current="true"] {
   border-color: var(--acc);
 }
 nav button.done::after {
-  content: " &#10003;";
+  content: " \2713";
 }
 .card {
   background: var(--card);
@@ -398,7 +398,7 @@ nav button.done::after {
   content: none;
 }
 nav button.done b::after {
-  content: " &#10003;";
+  content: " \2713";
 }
 nav button[aria-current="true"] {
   color: var(--card);
@@ -1473,7 +1473,7 @@ body {
 }
 
 #menu .activity-grid .done strong::after {
-  content: " &#10003; Completed";
+  content: " \2713 Completed";
   color: #76e6b4;
   font-size: 0.72rem;
   font-weight: 650;

@@ -464,3 +464,9 @@ ode --check script.js passed; CSS edits confirmed in place. Not yet browser-test
 - Fixed the landing-page header button wrapping its label and arrow onto multiple lines. The mobile grid rules now target the actual `.site-header-inner` grid, giving the brand and button separate correctly sized columns; the button keeps its content-width inline layout.
 - **Files changed:** `style.css`, `PROJECT_PROGRESS.md`.
 - **Verification:** Not browser-tested.
+
+## Activity 7 Completion Text (2026-11-29)
+
+- Fixed completion checkmarks appearing as literal `&#10003;` text in the activity chooser and simulator activity tabs. CSS pseudo-element content now uses the Unicode escape `\2713`.
+- **Files changed:** `style.css`, `PROJECT_PROGRESS.md`.
+- **Verification:** Confirmed no numeric HTML entities remain in CSS; `git diff --check` passed. Not browser-tested.

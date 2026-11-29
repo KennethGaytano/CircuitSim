@@ -1,0 +1,5 @@
+2026/11/29-00:46:55.268 419c Creating DB C:\Users\kenne\OneDrive\Documents\BORING_PROJECTS\Circuitsim\.playwright-mcp\edge-profile\Default\EdgeCoupons/coupons_data.db since it was missing.
+2026/11/29-00:46:55.305 419c Reusing MANIFEST C:\Users\kenne\OneDrive\Documents\BORING_PROJECTS\Circuitsim\.playwright-mcp\edge-profile\Default\EdgeCoupons/coupons_data.db/MANIFEST-000001
+2026/11/29-00:46:56.981 21b8 Level-0 table #5: started
+2026/11/29-00:46:57.000 21b8 Level-0 table #5: 683273 bytes OK
+2026/11/29-00:46:57.007 21b8 Delete type=0 #3

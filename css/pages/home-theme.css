@@ -1,0 +1,488 @@
+#home {
+  --bg: #050b16;
+  --card: #0b1729;
+  --ink: #f5f7fa;
+  --mute: #aab8cc;
+  --line: #17365a;
+  --board: #091426;
+  --dot: #244364;
+  --wire: #56c9ff;
+  --acc: #00e5ff;
+  --cyan: #00e5ff;
+  --orange: #ff9d24;
+  background: #050b16;
+  color: #f5f7fa;
+}
+
+#home .site-header {
+  background: #030914;
+  border-bottom-color: #17304e;
+}
+
+#home .site-nav a {
+  color: #dce5f1;
+}
+
+#home .site-nav a:hover,
+#home .site-nav .active {
+  color: #fff;
+}
+
+#home .site-nav .active::after {
+  background: #00e5ff;
+  box-shadow: 0 0 12px rgba(0, 229, 255, 0.6);
+}
+
+#home .header-cta,
+#home .hero-actions button {
+  border-color: #00e5ff;
+  background: linear-gradient(110deg, #00d9f5, #08a9fa);
+  box-shadow: 0 0 24px rgba(0, 185, 255, 0.2);
+}
+
+#home .hero {
+  background:
+    radial-gradient(ellipse at 73% 60%, rgba(0, 103, 207, 0.23), transparent 48%),
+    linear-gradient(120deg, #050b16 0%, #071426 55%, #050b16 100%);
+}
+
+#home .hero::before {
+  background-image: linear-gradient(rgba(0, 155, 255, 0.045) 1px, transparent 1px), linear-gradient(90deg, rgba(0, 155, 255, 0.045) 1px, transparent 1px);
+  background-size: 44px 44px;
+}
+
+#home .eyebrow {
+  display: inline-flex;
+  align-items: center;
+  gap: 9px;
+  padding: 5px 14px;
+  border-color: #00dff8;
+  color: #00e5ff;
+  text-transform: none;
+}
+
+#home .eyebrow svg {
+  width: 20px;
+  height: 20px;
+  max-width: none;
+  margin: 0;
+  fill: #00e5ff;
+  stroke: #00e5ff;
+  stroke-width: 1.5;
+}
+
+#home .hero h1 span {
+  color: #00e5ff;
+  text-shadow: 0 0 26px rgba(0, 229, 255, 0.15);
+}
+
+#home .hero .hero-lede {
+  color: #aab8cc;
+}
+
+#home .hero-actions .outline-cta {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  color: #f5f7fa;
+  background: rgba(5, 11, 22, 0.55);
+  box-shadow: inset 0 0 18px rgba(0, 229, 255, 0.04);
+}
+
+#home .hero-actions .outline-cta svg {
+  width: 19px;
+  height: 19px;
+  fill: currentColor;
+  margin: 0;
+}
+
+#home .hero-highlights > div:not(:first-child) {
+  border-color: #57718d;
+}
+
+#home .hero-highlights > div {
+  color: #dce5f1;
+}
+
+#home .highlight-icon {
+  order: 0;
+  width: 32px;
+  height: 36px;
+  max-width: none;
+  margin: 0;
+  flex: 0 0 32px;
+  fill: #00cfff;
+  stroke: #00dfff;
+  stroke-width: 1.8;
+}
+
+#home .hero-visual {
+  filter: drop-shadow(0 0 24px rgba(0, 91, 255, 0.17));
+}
+
+#home .circuit-traces {
+  opacity: 0.55;
+}
+
+#home .learn-section {
+  padding-top: 22px;
+  color: #f5f7fa;
+  background: #050b16;
+  border-radius: 0;
+  box-shadow: 0 -1px 0 #078cff, 0 -6px 24px rgba(0, 150, 255, 0.15);
+}
+
+#home .learn-section h2 {
+  color: #f5f7fa;
+}
+
+#home .learn-section h2::first-letter {
+  color: inherit;
+}
+
+#home .heading-mark {
+  width: 68px;
+  height: 3px;
+  margin-top: 12px;
+  background: #00e5ff;
+  box-shadow: 0 0 12px rgba(0, 229, 255, 0.65);
+}
+
+#home #how3 {
+  grid-template-columns: minmax(0, 1fr) 44px minmax(0, 1fr) 44px minmax(0, 1fr);
+  gap: clamp(8px, 1.5vw, 12px);
+}
+
+#home .learn-card {
+  position: relative;
+  min-height: 132px;
+  gap: 13px;
+  padding: 18px 14px;
+  border: 1px solid #17385e;
+  border-radius: 20px;
+  background: linear-gradient(130deg, #091426, #07111f);
+  box-shadow: 0 10px 25px rgba(0, 0, 0, 0.2);
+  transition: border-color 180ms ease, box-shadow 180ms ease, transform 180ms ease;
+}
+
+#home .learn-card:hover {
+  transform: translateY(-3px);
+  border-color: #087bff;
+  box-shadow: 0 10px 28px rgba(0, 107, 255, 0.16), 0 0 16px rgba(0, 229, 255, 0.08);
+}
+
+#home .step-number {
+  position: absolute;
+  top: 16px;
+  left: 16px;
+  display: grid;
+  width: 38px;
+  height: 38px;
+  place-items: center;
+  border: 2px solid #087bff;
+  border-radius: 50%;
+  color: #00e5ff;
+  font-size: 1.15rem;
+  font-weight: 700;
+  box-shadow: 0 0 12px rgba(0, 123, 255, 0.15);
+}
+
+#home .learn-icon {
+  flex: 0 0 68px;
+  width: 68px;
+  height: 68px;
+  max-width: none;
+  margin: 0 2px 0 44px;
+  fill: none;
+  stroke: #00e5ff;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  stroke-width: 2.5;
+}
+
+#home .cursor-icon {
+  stroke: #f5f7fa;
+  stroke-width: 2;
+}
+
+#home .check-icon {
+  stroke: #24e5b1;
+  stroke-width: 2.7;
+}
+
+#home .learn-copy {
+  color: #f5f7fa;
+}
+
+#home .learn-copy strong {
+  margin-bottom: 5px;
+  color: #f5f7fa;
+  font-size: clamp(1rem, 1.3vw, 1.25rem);
+}
+
+#home .learn-copy > span {
+  color: #aab8cc;
+  font-size: 0.95rem;
+}
+
+#home .step-arrow {
+  color: #00dff7;
+  text-shadow: 0 0 12px rgba(0, 229, 255, 0.42);
+}
+
+#home .safety-note {
+  border-color: #18304c;
+  color: #aab8cc;
+}
+
+#home .safety-note span {
+  color: #aab8cc;
+}
+
+#home .activity-section {
+  background: #050b16;
+}
+
+#home .section-heading h2 {
+  color: #f5f7fa;
+}
+
+#home .section-heading > p:last-child {
+  color: #aab8cc;
+}
+
+#home .light-eyebrow {
+  color: #ffb354;
+}
+
+#home .section-heading .eyebrow {
+  margin: 0 auto 10px;
+}
+
+#home #feat button {
+  border-color: #17385e;
+  background: #0b1729;
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.2);
+  transition: border-color 180ms ease, box-shadow 180ms ease, transform 180ms ease;
+}
+
+#home #feat button:hover {
+  border-color: #087bff;
+  box-shadow: 0 8px 28px rgba(0, 107, 255, 0.16);
+}
+
+#home #feat strong {
+  color: #f5f7fa;
+}
+
+#home #feat span {
+  color: #aab8cc;
+}
+
+#home .ico {
+  color: #00e5ff;
+}
+
+#home .site-footer {
+  border-top: 1px solid #17304e;
+  background: #030914;
+}
+
+@media (max-width: 900px) {
+  #home #how3 {
+    grid-template-columns: minmax(0, 1fr) 28px minmax(0, 1fr) 28px minmax(0, 1fr);
+    gap: 7px;
+  }
+  #home .learn-card {
+    gap: 7px;
+    padding: 13px 9px;
+  }
+  #home .learn-icon {
+    flex-basis: 50px;
+    width: 50px;
+    height: 58px;
+    margin-left: 42px;
+  }
+  #home .step-number {
+    left: 10px;
+    width: 32px;
+    height: 32px;
+  }
+}
+
+@media (max-width: 700px) {
+  #home .site-header-inner {
+    grid-template-columns: minmax(0, 1fr) auto;
+    grid-template-rows: auto auto;
+    row-gap: 4px;
+  }
+
+  #home .site-header {
+    grid-template-columns: minmax(0, 1fr) auto;
+    grid-template-rows: auto auto;
+    row-gap: 4px;
+  }
+  #home .site-nav {
+    display: flex;
+    grid-column: 1 / -1;
+    grid-row: 2;
+    justify-content: space-between;
+    gap: clamp(8px, 1.5vw, 12px);
+    width: 100%;
+    overflow-x: auto;
+    scrollbar-width: none;
+  }
+  #home .site-nav::-webkit-scrollbar {
+    display: none;
+  }
+  #home .site-nav a {
+    flex: 0 0 auto;
+    min-height: 44px;
+    padding: 7px 6px;
+    font-size: 0.82rem;
+  }
+  #home .brand {
+    min-height: 44px;
+  }
+  #home .header-cta {
+    min-height: 44px;
+    padding: 0 13px;
+    font-size: 0.8rem;
+  }
+  #home .learn-section {
+    padding-right: 18px;
+    padding-left: 18px;
+  }
+  #home #how3 {
+    grid-template-columns: 1fr;
+    gap: 7px;
+  }
+  #home .learn-card {
+    min-height: 104px;
+    gap: clamp(8px, 1.5vw, 12px);
+    padding: 14px 15px;
+  }
+  #home .learn-icon {
+    flex-basis: 56px;
+    width: 56px;
+    height: 58px;
+    margin-left: 43px;
+  }
+  #home .step-number {
+    left: 12px;
+  }
+  #home .step-arrow {
+    place-self: center;
+    width: 24px;
+    min-width: 24px;
+    max-width: 24px;
+    height: 24px;
+    min-height: 24px;
+    max-height: 24px;
+    transform: rotate(90deg);
+    font-size: 1.4rem;
+    line-height: 1;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+}
+
+@media (max-width: 700px) {
+  #home .hero-inner {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  #home .hero-copy {
+    min-width: 0;
+  }
+
+  #home .hero h1 {
+    font-size: clamp(1.8rem, 8.6vw, 2.1rem);
+  }
+
+  #home .hero h1 span {
+    white-space: normal;
+    overflow-wrap: anywhere;
+  }
+
+  #home .hero-actions button {
+    min-width: 0;
+    max-width: 100%;
+  }
+
+  #home .hero-actions {
+    width: min(100%, 320px);
+  }
+
+  #home .hero-highlights {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    align-items: start;
+    gap: 0;
+    margin-top: 24px;
+  }
+  #home .hero-highlights > div {
+    min-width: 0;
+    min-height: auto;
+    padding: 0 6px;
+    flex-direction: column;
+    align-items: center;
+    gap: 6px;
+    font-size: clamp(0.68rem, 2.8vw, 0.78rem);
+    text-align: center;
+  }
+  #home .hero-highlights > div:not(:first-child) {
+    padding-left: 6px;
+    border-left: 1px solid #57718d;
+  }
+  #home .hero-highlights > div span {
+    white-space: normal;
+  }
+
+  #home .hero-actions {
+    width: min(100%, 320px);
+  }
+
+  #home .hero-actions button {
+    width: 100%;
+    min-height: 52px;
+  }
+}
+
+@media (max-width: 360px) {
+  #home .site-header-inner {
+    gap: 4px;
+  }
+
+  #home .brand {
+    gap: 5px;
+    font-size: 0.95rem;
+  }
+
+  #home .brand svg {
+    width: 32px;
+    height: 32px;
+  }
+
+  #home .header-cta {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 3px;
+    width: max-content;
+    max-width: none;
+    padding: 0 8px;
+    font-size: 0.68rem;
+    white-space: nowrap;
+  }
+
+  #home .header-cta span {
+    flex: none;
+    margin-left: 0;
+  }
+}

@@ -21,23 +21,23 @@
 - **Project purpose:** A browser-based interactive introduction to basic circuit wiring.
 - **Main technologies:** HTML, CSS, and JavaScript; Three.js is loaded on demand for the optional 3D view. No build step is documented.
 - **Current status:** In Progress
-- **Last updated:** 2026-11-28
+- **Last updated:** 2026-11-29
 
 ## Current Status
 
 Write a short, factual summary of where the project stands.
 
-- **Working features:** The source includes seven wiring activities, saved progress, a tutorial, circuit feedback, and a free-build sandbox. The optional 3D view renders all activities and stays synchronized with live wires and switch state; it supports terminal-to-terminal wire dragging, wire removal, and direct switch/breaker toggling with an animated lever. The 2D simulator remains the default.
-- **Partially working features:** The landing page, activity menu, and wiring app share the dark electrical-lab theme. Landing-page entry points and simulator layouts were browser-checked at desktop and mobile widths. Fault-finding reset clears its completion state, and its switch can be tested while troubleshooting; broader circuit-building and progression flows still need testing.
+- **Working features:** The source includes five guided wiring activities, saved progress, a tutorial, and circuit feedback. The optional 3D view renders all activities and stays synchronized with live wires and switch state; it supports terminal-to-terminal wire dragging, wire removal, and direct switch/breaker toggling with an animated lever. The 2D simulator remains the default.
+- **Partially working features:** The landing page, activity menu, and wiring app share the dark electrical-lab theme. Landing-page entry points and simulator layouts were browser-checked at desktop and mobile widths. Broader circuit-building and progression flows still need testing.
 - **Features not started:** Not yet documented
 
 ## Feature Tracker
 
 | Feature | Status | Notes |
 |---|---|---|
-| Landing page redesign | Needs testing | Dark-mode reference applied; duplicate activity-menu, sandbox, and tutorial shortcuts were removed from the landing page. Desktop and 320px/390px mobile layouts were browser-checked; remaining anchor links need testing. |
-| Wiring activities and learning tools | Needs testing | Simulator redesign is browser-checked at desktop and mobile widths. The sandbox hides Show guide and Explain circuit while keeping Undo and Reset; guided activities retain all controls. All eight activity tabs rendered at 390px without horizontal overflow. Wires can be removed by dragging or keyboard activation. Broader circuit-building and progression flows remain untested. |
-| Toggleable 3D activity views | Needs testing | Three.js loads only when selected. Reusable 3D geometry covers the source, battery, switches, breaker, lamps, push button, and outlet; only live wires are drawn. Desktop and mobile views were browser-checked. Keyboard camera rotation, terminal connect/remove, switch operation, and momentary push-button key handling were checked; other browsers and lower-powered devices remain untested. |
+| Landing page redesign | Needs testing | Dark-mode reference applied; duplicate activity-menu and tutorial shortcuts were removed from the landing page. The sandbox highlight and free-build wording were removed with the sandbox feature. Desktop and 320px/390px mobile layouts were browser-checked; remaining anchor links need testing. |
+| Wiring activities and learning tools | Needs testing | The app now offers five guided activities; push-button, fault-finding, and sandbox modes were removed. All activities retain Undo, Reset, Show guide, and Explain circuit. A headless DOM check confirmed five activity tabs, three primary menu cards, two expanded menu cards, and two hero highlights. Wires can be removed by dragging or keyboard activation. Broader circuit-building and progression flows remain untested. |
+| Toggleable 3D activity views | Needs testing | Three.js loads only when selected. Reusable 3D geometry covers the source, battery, switches, breaker, lamps, and outlet; only live wires are drawn. Desktop and mobile views were browser-checked. Keyboard camera rotation, terminal connect/remove, and switch operation were checked; other browsers and lower-powered devices remain untested. |
 
 Use these status labels consistently:
 - `Not started`
@@ -47,6 +47,22 @@ Use these status labels consistently:
 - `Blocked`
 
 ## Recent Work
+
+### [2026-11-29] - Remove push button, fault finding, and sandbox modes
+
+- **Request:** Remove the push-button activity, fault-finding activity, and free-build sandbox, including their now-unused code and UI.
+- **Work completed:** Removed the three activities, their definitions, icons, tabs, menu entries, entry-point text, and special circuit, 2D, 3D, keyboard, and saved-state handling. The landing page now shows five guided activities and two highlights, the activity menu offers five guided activities, and the remaining switches follow the same completion rule as other guided activities.
+- **Files changed:** `index.html`, `js/config/activities.js`, `js/config/icons.js`, `js/core/state.js`, `js/features/circuitLogic.js`, `js/features/input2D.js`, `js/features/navigation.js`, `js/features/renderer2D.js`, `js/features/simulator.js`, `js/features/three/keyboard.js`, `js/features/three/scene.js`, `js/features/three/state.js`, `css/components/app-controls.css`, `css/pages/home-shell.css`, `css/pages/home-theme.css`, `css/pages/menu.css`, `css/pages/simulator.css`, `css/responsive.css`, `TEST_SUMMARY.md`, `VERIFICATION_GUIDE.md`, and this progress file.
+- **Verification:** `node --check` passed for every JavaScript file and `git diff --check` passed. A Node module check confirmed five activities, five definitions, and that the intended wiring for each remaining activity is accepted. A headless Edge/CDP check confirmed five simulator tabs, five menu activities, two hero highlights, no sandbox button, no removed-feature text, and no page errors; it also exercised activity switching plus reset, undo, guide, explain, and early switch-toggle feedback.
+- **Remaining work:** Visually inspect the updated landing page and simulator at 320px, 768px, and desktop widths; complete broader wiring, progression, saved-progress, and 3D interaction tests in other browsers.
+
+### [2026-11-29] - Reorganize the project into modular CSS and JavaScript files
+
+- **Request:** Reorganize the website into a clean modular structure without changing the design, features, or simulator behavior.
+- **Work completed:** Replaced the single root `style.css` with ordered stylesheets under `css/` for variables, reset, base, components, page sections, responsive rules, and home theme. Replaced the single root `script.js` with ES modules under `js/` for activities, constants, icons, shared state, DOM helpers, geometry, circuit logic, storage, 2D rendering/input, simulator actions, navigation, tutorial, and Three.js scene/controls/keyboard behavior. Moved the hero image and favicon into `assets/images/` and `assets/icons/`, updated `index.html` links and the module entry point, removed the superseded root files, and removed stale unlinked CSS files.
+- **Files changed:** `index.html`, `css/` module files, `js/` module files, `assets/images/circuitsim-hero.png`, `assets/icons/circuitsim-icon.svg`, removed `style.css`, `script.js`, `css/layout.css`, `css/components/buttons.css`, `css/components/modals.css`, and this progress file.
+- **Verification:** CSS split matches the original stylesheet after whitespace normalization. `node --check` passed for every JavaScript file. All relative imports and `index.html` asset references resolve; the only static ID scan flag was the dynamically generated `#tmp` wire path. A local HTTP smoke test returned HTTP 200 for `index.html`, `js/main.js`, and `css/pages/home-theme.css` with JavaScript/CSS MIME types.
+- **Remaining work:** Browser-check wiring, progress, tutorial, dialogs, 2D/3D switching, and 320px/768px/desktop layouts after the refactor. Confirm Three.js lazy loading and 3D keyboard controls in an interactive browser, then check other browser engines and touch devices.
 
 ### [2026-11-28] - Unify activity chooser page width with landing and simulator pages
 
@@ -260,6 +276,8 @@ No work should be recorded as completed until it has actually been implemented.
 | Issue | Impact | Status | Notes |
 |---|---|---|---|
 | None documented | - | - | Add confirmed issues here. |
+| Modular refactor browser interaction checks are outstanding | Runtime/UI regressions may remain undetected after the CSS/JS split | Needs testing | Static checks and HTTP smoke tests passed; full interactive browser validation was unavailable in this session. |
+| Updated layouts were not visually inspected | Visual regressions may remain after removing the three activity modes | Needs testing | Headless DOM/interaction checks passed and screenshots were generated at 1440px and 390px, but the screenshots could not be viewed in this session. |
 
 ## Project Structure
 
@@ -268,19 +286,60 @@ Record the important folders and files. Keep this section aligned with the actua
 ```text
 project-root/
 ??? index.html
-??? style.css
-??? script.js
 ??? README.md
 ??? PROJECT_RULES.md
 ??? PROJECT_PROGRESS.md
+??? css/
+    ??? variables.css
+    ??? reset.css
+    ??? base.css
+    ??? responsive.css
+    ??? components/
+        ??? dialogs.css
+        ??? app-controls.css
+    ??? pages/
+        ??? home-base.css
+        ??? home-content.css
+        ??? home-shell.css
+        ??? home-theme.css
+        ??? menu.css
+        ??? simulator.css
+??? js/
+    ??? main.js
+    ??? config/
+        ??? activities.js
+        ??? constants.js
+        ??? icons.js
+    ??? core/
+        ??? dom.js
+        ??? state.js
+    ??? features/
+        ??? circuitLogic.js
+        ??? geometry.js
+        ??? input2D.js
+        ??? navigation.js
+        ??? renderer2D.js
+        ??? simulator.js
+        ??? storage.js
+        ??? tutorial.js
+        ??? three/
+            ??? index.js
+            ??? state.js
+            ??? scene.js
+            ??? controls.js
+            ??? keyboard.js
 ??? assets/
-    ??? circuitsim-hero.png
-    ??? circuitsim-icon.svg
+    ??? images/
+        ??? circuitsim-hero.png
+    ??? icons/
+        ??? circuitsim-icon.svg
 ```
 
 ## Next Steps
 
-**Test the landing-page anchor links and complete circuit-building and progression flows in the simulator**
+**Browser-check the modular CSS/JS build, then finish the outstanding landing-page anchor and simulator progression tests**
+
+The checklist below is retained as historical test guidance; CSS and JavaScript paths now refer to the modular files listed in **Project Structure**.
 
 ### Completed Verification (via code review):
 - ✅ HTML structure is valid and semantic
@@ -310,7 +369,7 @@ project-root/
    - Home/How it works/About links scroll to correct sections
    - "Start learning" opens activity menu
    - "Try the Simulator" opens app at activity 0
-   - Sandbox and tutorial actions in the activity menu work
+   - Tutorial action in the activity menu works
    - Menu/home buttons work when in app/menu views
 6. **Verify simulator functionality**:
    - Activities load and wire correctly
@@ -332,6 +391,8 @@ project-root/
 **Change Log**:
 | Date | Summary |
 |---|---|
+| 2026-11-29 | Removed push-button, fault-finding, and sandbox activity modes with their UI text, logic, icons, and styles. |
+| 2026-11-29 | Reorganized CSS and JavaScript into modular files, moved assets, updated entry links, and removed superseded files. |
 | 2026-11-28 | Unified activity chooser card styles across Guided activities (01–03) and Explore 4 more activities (04–07). |
 | 2026-11-28 | Audited all website screens, fixed JavaScript startup, improved mobile targets and simulator labels, and added a branded favicon. |
 | 2026-11-28 | Grouped activity choices and added keyboard operation for 3D camera, wires, and circuit controls. |
@@ -363,6 +424,8 @@ Do not turn suggestions into decisions unless the user approves them.
 
 | Date | Summary |
 |---|---|
+| 2026-11-29 | Removed push-button, fault-finding, and sandbox activity modes with their UI text, logic, icons, and styles. |
+| 2026-11-29 | Reorganized CSS and JavaScript into modular files, moved assets, updated entry links, and removed superseded files. |
 | 2026-11-28 | Unified activity chooser card styles across Guided activities (01–03) and Explore 4 more activities (04–07). |
 | 2026-11-28 | Audited all website screens, fixed JavaScript startup, improved mobile targets and simulator labels, and added a branded favicon. |
 | 2026-11-28 | Grouped activity choices and added keyboard operation for 3D camera, wires, and circuit controls. |

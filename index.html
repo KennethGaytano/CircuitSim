@@ -4,8 +4,19 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>CircuitSim: Basic Electrical Wiring</title>
-<link rel="stylesheet" href="style.css">
-<link rel="icon" type="image/svg+xml" href="assets/circuitsim-icon.svg">
+<link rel="stylesheet" href="css/variables.css">
+<link rel="stylesheet" href="css/reset.css">
+<link rel="stylesheet" href="css/base.css">
+<link rel="stylesheet" href="css/components/dialogs.css">
+<link rel="stylesheet" href="css/pages/home-base.css">
+<link rel="stylesheet" href="css/components/app-controls.css">
+<link rel="stylesheet" href="css/pages/home-content.css">
+<link rel="stylesheet" href="css/pages/home-shell.css">
+<link rel="stylesheet" href="css/pages/menu.css">
+<link rel="stylesheet" href="css/pages/simulator.css">
+<link rel="stylesheet" href="css/responsive.css">
+<link rel="stylesheet" href="css/pages/home-theme.css">
+<link rel="icon" type="image/svg+xml" href="assets/icons/circuitsim-icon.svg">
 </head>
 <body>
 <main id="home">
@@ -33,13 +44,12 @@
           <button id="trySimulator" class="outline-cta" type="button"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m8 5 12 7-12 7z"/></svg>Try the Simulator</button>
         </div>
         <div class="hero-highlights" aria-label="CircuitSim features">
-          <div><svg class="highlight-icon bolt-icon" viewBox="0 0 32 40" aria-hidden="true"><path d="M19 1 4 22h10l-2 17 16-24H17z"/></svg><span>7 Guided<br>Activities</span></div>
+          <div><svg class="highlight-icon bolt-icon" viewBox="0 0 32 40" aria-hidden="true"><path d="M19 1 4 22h10l-2 17 16-24H17z"/></svg><span>5 Guided<br>Activities</span></div>
           <div><svg class="highlight-icon bars-icon" viewBox="0 0 36 36" aria-hidden="true"><path d="M3 32V22h7v10zm12 0V14h7v18zm12 0V4h7v28z"/></svg><span>Instant<br>Feedback</span></div>
-          <div><svg class="highlight-icon cube-icon" viewBox="0 0 36 36" aria-hidden="true"><path d="m18 2 15 8v17l-15 8L3 27V10zM3 10l15 9 15-9M18 19v16"/></svg><span>Free-Build<br>Sandbox</span></div>
         </div>
       </div>
       <div class="hero-visual">
-        <img class="hero-art" src="assets/circuitsim-hero.png" alt="Circuit board simulation preview with a 5.0 volt power supply, switch, connecting wires, and glowing bulb" fetchpriority="high" decoding="async">
+        <img class="hero-art" src="assets/images/circuitsim-hero.png" alt="Circuit board simulation preview with a 5.0 volt power supply, switch, connecting wires, and glowing bulb" fetchpriority="high" decoding="async">
       </div>
     </div>
   </section>
@@ -48,7 +58,7 @@
       <h2>Learn through hands-on practice</h2>
       <span class="heading-mark" aria-hidden="true"></span>
       <div id="how3">
-        <div class="learn-card"><span class="step-number">1</span><svg class="learn-icon cursor-icon" viewBox="0 0 48 48" aria-hidden="true"><path d="M11 5v32l9-9 7 14 6-3-7-13h13z"/></svg><span class="learn-copy"><strong>Choose an Activity</strong><span>Pick from guided activities or use the free-build sandbox.</span></span></div>
+        <div class="learn-card"><span class="step-number">1</span><svg class="learn-icon cursor-icon" viewBox="0 0 48 48" aria-hidden="true"><path d="M11 5v32l9-9 7 14 6-3-7-13h13z"/></svg><span class="learn-copy"><strong>Choose an Activity</strong><span>Pick a guided activity and follow the steps.</span></span></div>
         <span class="step-arrow" aria-hidden="true">→</span>
         <div class="learn-card"><span class="step-number">2</span><svg class="learn-icon plug-icon" viewBox="0 0 48 48" aria-hidden="true"><path d="M17 6v13m14-13v13M11 19h26v5a13 13 0 0 1-13 13h0a13 13 0 0 1-13-13zM24 37v7"/></svg><span class="learn-copy"><strong>Connect the Wires</strong><span>Drag wires between terminals or tap to connect them.</span></span></div>
         <span class="step-arrow" aria-hidden="true">→</span>
@@ -76,13 +86,12 @@
   <h2 id="guidedActivitiesTitle">Guided activities</h2>
   <ul id="list" class="activity-grid"></ul>
   <details id="moreActivities">
-    <summary>Explore 4 more activities</summary>
+    <summary>Explore 2 more activities</summary>
     <ul id="moreList" class="activity-grid"></ul>
   </details>
   <details id="otherWaysToLearn">
     <summary>More ways to learn</summary>
     <div class="menu-extra-actions">
-      <button id="sandboxOpen" class="secondary" type="button">Open free-build sandbox</button>
       <button id="tutorialOpen" class="secondary" type="button">Start the beginner tutorial</button>
     </div>
   </details>
@@ -169,7 +178,7 @@
     <button id="defClose">Close</button>
   </div>
 </dialog>
-<script src="script.js"></script>
+<script type="module" src="js/main.js"></script>
 
 </body>
 </html>

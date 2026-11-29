@@ -1,0 +1,129 @@
+/* Homepage and activity menu */
+#home > h2 {
+  margin: 24px 4px 0;
+}
+#how3 {
+  list-style: none;
+  counter-reset: step;
+  padding: 0;
+  margin: 0;
+  display: grid;
+  gap: 8px;
+}
+#how3 li {
+  counter-increment: step;
+  display: grid;
+  grid-template-columns: 32px 1fr;
+  column-gap: 12px;
+  align-content: start;
+}
+#how3 li::before {
+  content: counter(step);
+  grid-row: span 2;
+  width: 32px;
+  height: 32px;
+  border-radius: 50%;
+  background: var(--acc);
+  color: var(--card);
+  display: grid;
+  place-items: center;
+  font-weight: 700;
+}
+#how3 span {
+  color: var(--mute);
+  font-size: 0.9rem;
+}
+#menuTitle {
+  font-size: 1.4rem;
+  margin: 12px 4px 0;
+}
+#progress {
+  margin: 4px;
+  color: var(--mute);
+}
+#resume {
+  width: 100%;
+  margin-bottom: 4px;
+  border: 0;
+  background: var(--acc);
+  color: var(--card);
+  border-radius: 999px;
+  padding: 10px 24px;
+  font: inherit;
+  font-weight: 700;
+  cursor: pointer;
+}
+@media (min-width: 40rem) {
+  #how3 {
+    grid-template-columns: repeat(3, 1fr);
+  }
+  #resume {
+    width: auto;
+  }
+}
+@media (min-width: 52rem) {
+  .hero {
+    display: grid;
+    grid-template-columns: 1fr 280px;
+    align-items: center;
+    gap: 32px;
+    padding: 40px;
+    text-align: left;
+  }
+  .hero svg {
+    order: 2;
+    max-width: 280px;
+  }
+  .hero h1 {
+    font-size: 2.2rem;
+  }
+  .hero p {
+    margin-left: 0;
+  }
+}
+/* Activity symbols */
+.ico {
+  width: 40px;
+  height: 40px;
+  max-width: none;
+  margin: 0;
+  flex: none;
+  color: var(--acc);
+  touch-action: auto;
+}
+#feat button {
+  display: flex;
+  align-items: center;
+  gap: clamp(8px, 1.5vw, 12px);
+}
+#feat {
+  list-style: none;
+  padding: 0;
+  display: grid;
+  gap: 8px;
+  grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+  margin: 8px 0 0;
+}
+#feat button {
+  width: 100%;
+  height: 100%;
+  text-align: left;
+  border: 1px solid var(--line);
+  background: var(--card);
+  color: var(--ink);
+  border-radius: 10px;
+  padding: 12px 14px;
+  font: inherit;
+  cursor: pointer;
+}
+#feat button:hover {
+  border-color: var(--acc);
+}
+#feat strong {
+  display: block;
+}
+#feat span {
+  display: block;
+  color: var(--mute);
+  font-size: 0.88rem;
+}

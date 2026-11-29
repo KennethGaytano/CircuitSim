@@ -1,0 +1,33 @@
+/* CircuitSim theme - dark electrical lab palette (forced globally) */
+:root {
+  --bg: #050b16;
+  --card: #0b1729;
+  --ink: #f5f7fa;
+  --mute: #aab8cc;
+  --line: #17365a;
+  --board: #091426;
+  --dot: #244364;
+  --wire: #56c9ff;
+  --acc: #00e5ff;
+  --glow: #ffbe32;
+  --ok: #4cd2a4;
+  --bad: #ff8a80;
+  --live: #ff6b6b;
+  --neu: #6ea0ff;
+  --navy: #07182b;
+  --navy-soft: #0d2942;
+  --cyan: #00e5ff;
+  --orange: #ff9d24;
+  --page-max: 1440px;
+  --page-pad-x: clamp(20px, 6vw, 84px);
+}
+
+/* Respect prefers-reduced-motion for accessibility */
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    scroll-behavior: auto !important;
+    transition-duration: 0.01ms !important;
+  }
+}

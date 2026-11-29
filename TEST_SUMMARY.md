@@ -116,7 +116,7 @@ body {
 ## Recommended Next Steps
 1. Fix the 10 issues listed above, starting with critical overflow bugs (1, 2, 6)
 2. Relocal server and test in browser at: 320px, 390px, 768px, 1440px viewports
-3. Test all 7 activities + sandbox in both 2D and 3D modes
+3. Test all 5 activities in both 2D and 3D modes
 4. Verify keyboard navigation and touch interactions
 5. Check 2D/3D view transitions at breakpoint boundaries
 6. Validate form/reset/undo functionality across all activities

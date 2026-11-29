@@ -1,0 +1,42 @@
+/* Start page */
+#home {
+  padding-top: 16px;
+}
+.hero {
+  text-align: left;
+  padding: 24px 16px;
+}
+.hero svg {
+  max-width: 220px;
+  touch-action: auto;
+  margin-bottom: 12px;
+}
+.hero h1 {
+  font-size: 1.8rem;
+  line-height: 1.2;
+}
+.hero p {
+  font-size: 1rem;
+  max-width: 440px;
+  margin: 8px auto 0;
+}
+#start {
+  margin-top: 18px;
+  border: 0;
+  background: var(--acc);
+  color: var(--card);
+  border-radius: 999px;
+  padding: 12px 32px;
+  font: inherit;
+  font-weight: 700;
+  cursor: pointer;
+  max-width: 360px; /* Increased from 320px for better desktop proportion */
+  width: 100%;
+}
+#progress {
+  font-size: 0.85rem;
+}
+#home > h2 {
+  font-size: 1.05rem;
+  margin: 20px 4px 0;
+}

@@ -53,7 +53,7 @@
 
 ### 7. "Explore More" Disclosure Responsiveness
 **Viewport:** Resize from wide to narrow and back  
-**Expected:** "Explore 4 more activities" disclosure opens/closes correctly at all widths. State updates when window is resized.  
+**Expected:** "Explore 2 more activities" disclosure opens/closes correctly at all widths. State updates when window is resized.
 **Check:** Toggle the disclosure, then resize browser. The open/close state should update based on new width.
 
 ### 8. Tools Grid at Tablet Width
@@ -99,7 +99,7 @@
 - [ ] No CLS (Content Layout Shift)
 
 ### Fix 6: Disclosure Resize ✅
-- [ ] Toggle "Explore 4 more activities"
+- [ ] Toggle "Explore 2 more activities"
 - [ ] Resize browser window
 - [ ] State updates correctly at new width
 

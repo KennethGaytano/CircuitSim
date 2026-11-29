@@ -1,0 +1,230 @@
+#menuTitle {
+  margin: 0 0 8px;
+  color: var(--ink);
+  font-size: clamp(2rem, 4vw, 2.8rem);
+  font-weight: 800;
+  letter-spacing: -0.04em;
+  line-height: 1.1;
+}
+
+#menu #progress {
+  margin: 8px 0 16px;
+  color: var(--mute);
+  font-size: 0.95rem;
+}
+
+#menu #guidedActivitiesTitle {
+  margin: 0 0 12px;
+  color: var(--ink);
+  font-size: 1.1rem;
+  font-weight: 700;
+}
+
+#menu .progress-card {
+  display: flex;
+  flex-wrap: nowrap;
+  align-items: center;
+  gap: 8px 16px;
+  margin: 18px 0 0;
+  padding: 14px 0 0;
+  border: 0;
+  border-top: 1px solid #17304e;
+  border-radius: 0;
+  background: transparent;
+  box-shadow: none;
+}
+
+#menu .progress-card h2 {
+  margin: 0;
+  color: var(--cyan);
+  font-size: 0.9rem;
+}
+
+#menu .progress-card p {
+  flex: 1 1 240px;
+  margin: 0;
+  font-size: 0.85rem;
+}
+
+#menu #clearProgress,
+#menu .secondary,
+#menu #resume {
+  min-height: 46px;
+  border-radius: 999px;
+}
+
+#menu #resume {
+  width: auto;
+  margin: 0 0 24px;
+  padding: 8px 14px;
+  color: #061a2b;
+  background: linear-gradient(110deg, #00d9f5, #08a9fa);
+  box-shadow: 0 0 22px rgba(0, 185, 255, 0.15);
+}
+
+#menu #moreActivities,
+#menu #otherWaysToLearn {
+  margin-top: 14px;
+}
+
+#menu #moreActivities summary,
+#menu #otherWaysToLearn summary {
+  display: flex;
+  align-items: center;
+  min-height: 48px;
+  padding: 10px 14px;
+  border: 1px solid #1a304a;
+  border-radius: 10px;
+  background: #0b1729;
+  color: #c9d8e8;
+  cursor: pointer;
+}
+
+#menu #moreActivities summary:hover,
+#menu #otherWaysToLearn summary:hover {
+  border-color: var(--cyan);
+}
+
+#menu .menu-extra-actions {
+  display: flex;
+  flex-wrap: nowrap;
+  gap: 10px;
+  padding-top: 10px;
+}
+
+#menu .menu-extra-actions button {
+  min-height: 48px;
+  margin: 0;
+}
+
+#menu #tutorialOpen {
+  margin: 0;
+  padding: 8px 14px;
+  font-size: 0.82rem;
+}
+
+#menu .secondary,
+#menu #clearProgress {
+  border-color: #17416a;
+  background: #0b1729;
+  padding: 8px 14px;
+  transition: border-color 180ms ease, box-shadow 180ms ease;
+}
+
+#menu .secondary:hover,
+#menu #clearProgress:hover {
+  border-color: var(--cyan);
+  box-shadow: 0 0 16px rgba(0, 229, 255, 0.1);
+}
+
+#menu #tutorialOpen {
+  border-color: var(--cyan);
+  box-shadow: 0 0 14px rgba(0, 229, 255, 0.08);
+}
+
+#menu .activity-grid {
+  display: grid;
+  list-style: none;
+  counter-reset: activity;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: clamp(8px, 1.5vw, 12px);
+  margin: 0;
+  padding: 0;
+}
+
+@media (max-width: 52rem) {
+  #menu .activity-grid {
+    grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+  }
+}
+
+@media (max-width: 40rem) {
+  #menu .activity-grid {
+    grid-template-columns: 1fr;
+  }
+}
+
+#menu #moreList {
+  counter-reset: activity 3;
+  margin-top: 12px;
+}
+
+#menu .activity-grid li {
+  position: relative;
+  min-width: 0;
+  counter-increment: activity;
+}
+
+#menu .activity-grid li::after {
+  position: absolute;
+  top: 14px;
+  right: 14px;
+  padding: 3px 7px;
+  border-radius: 999px;
+  color: #43dafa;
+  background: rgba(0, 192, 230, 0.12);
+  content: "0" counter(activity);
+  font-size: 0.68rem;
+  font-weight: 700;
+}
+
+#menu .activity-grid button {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  width: 100%;
+  height: 100%;
+  min-width: 0;
+  min-height: 142px;
+  gap: 10px;
+  padding: 16px;
+  color: var(--ink);
+  text-align: left;
+  font: inherit;
+  cursor: pointer;
+  border: 1px solid #1a304a;
+  border-radius: 13px;
+  background: linear-gradient(145deg, rgba(13, 27, 45, 0.96), rgba(8, 19, 33, 0.96));
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.16);
+  transition: border-color 180ms ease, box-shadow 180ms ease, transform 180ms ease;
+}
+
+#menu .activity-grid button:hover {
+  transform: translateY(-2px);
+  border-color: var(--cyan);
+  box-shadow: 0 8px 28px rgba(0, 190, 255, 0.12);
+}
+
+#menu .activity-grid .ico {
+  width: 36px;
+  height: 36px;
+  color: var(--cyan);
+}
+
+#menu .activity-grid button > div {
+  width: 100%;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+#menu .activity-grid strong {
+  display: block;
+  margin-bottom: 5px;
+  font-size: 0.94rem;
+  font-weight: 650;
+  line-height: 1.35;
+}
+
+#menu .activity-grid span {
+  display: block;
+  color: var(--mute);
+  font-size: 0.78rem;
+  line-height: 1.45;
+}
+
+#menu .activity-grid .done strong::after {
+  content: " \2713 Completed";
+  color: #76e6b4;
+  font-size: 0.72rem;
+  font-weight: 650;
+}

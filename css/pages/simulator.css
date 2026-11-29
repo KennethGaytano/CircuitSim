@@ -1,0 +1,555 @@
+#app header h1 {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-left: auto;
+  margin-right: auto;
+  color: var(--cyan);
+  font-size: 1.15rem;
+  font-weight: 800;
+  letter-spacing: -0.02em;
+}
+
+#app .sim-brand-mark {
+  width: 28px;
+  height: 28px;
+  max-width: none;
+  margin: 0;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2.5;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  touch-action: auto;
+}
+
+#homeBtn,
+#menuBtn {
+  min-height: 44px;
+  padding: 8px 16px;
+  border-color: #17416a;
+  background: #0b1729;
+  border-radius: 999px;
+  transition: border-color 180ms ease, box-shadow 180ms ease;
+}
+
+#homeBtn:hover,
+#menuBtn:hover {
+  border-color: var(--cyan);
+  box-shadow: 0 0 16px rgba(0, 229, 255, 0.1);
+}
+
+#app #tabs {
+  display: flex;
+  flex-wrap: nowrap;
+  gap: clamp(8px, 1.5vw, 12px);
+  overflow: visible;
+  padding: 12px 0 22px;
+}
+
+#app nav button {
+  flex: 1 1 120px;
+  min-width: 0;
+  min-height: 62px;
+  padding: 8px 14px;
+  border-color: #17385e;
+  border-radius: 12px;
+  background: linear-gradient(130deg, #0b1729, #091426);
+  color: var(--ink);
+  transition: border-color 180ms ease, box-shadow 180ms ease;
+}
+
+#app nav button:hover {
+  border-color: #087bff;
+  box-shadow: 0 0 16px rgba(0, 107, 255, 0.12);
+}
+
+#app nav button[aria-current="true"] {
+  border-color: #00e5ff;
+  background: linear-gradient(110deg, #00d9f5, #08a9fa);
+  color: #061a2b;
+  box-shadow: 0 0 20px rgba(0, 185, 255, 0.18);
+}
+
+#app nav button b,
+#app nav button small {
+  display: block;
+}
+
+#app nav button small {
+  margin-top: 2px;
+  font-size: 0.76em;
+  line-height: 1.2;
+}
+
+#app .card {
+  margin-top: 0;
+  padding: 22px;
+  border-color: #17385e;
+  border-radius: 15px;
+  background: linear-gradient(145deg, #0d1b2d, #0a1626);
+  box-shadow: 0 10px 26px rgba(0, 0, 0, 0.18);
+}
+
+#app .info {
+  grid-area: info;
+  min-width: 0;
+  padding: 22px;
+}
+
+#app .work {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  grid-template-areas: "info simulator";
+  align-items: start;
+  gap: 22px;
+}
+
+#app .simulator-panel {
+  grid-area: simulator;
+  min-width: 0;
+  overflow: hidden;
+  border: 1px solid #24415f;
+  border-radius: 16px;
+  background: linear-gradient(145deg, #0b192a, #081321);
+  box-shadow: 0 12px 30px rgba(0, 0, 0, 0.22);
+}
+
+#app .view-switch {
+  display: inline-flex;
+  gap: 4px;
+  margin: 16px 18px 0;
+  padding: 4px;
+  border: 1px solid #24415f;
+  border-radius: 12px;
+  background: #071426;
+}
+
+#app .view-switch button {
+  min-height: 44px;
+  padding: 7px 16px;
+  border: 1px solid transparent;
+  border-radius: 9px;
+  background: transparent;
+  color: #b7c5d5;
+  font: inherit;
+  font-size: 0.86rem;
+  font-weight: 650;
+  cursor: pointer;
+  transition:
+    background-color 180ms ease,
+    border-color 180ms ease,
+    color 180ms ease,
+    box-shadow 180ms ease;
+}
+
+#app .view-switch button[aria-pressed="true"] {
+  border-color: #087b9b;
+  background: linear-gradient(110deg, #00d9f5, #08a9fa);
+  color: #061a2b;
+  box-shadow: 0 0 16px rgba(0, 185, 255, 0.14);
+}
+
+#app .view-switch button:focus-visible,
+#app .three-camera-buttons button:focus-visible {
+  outline: 2px solid #67e9ff;
+  outline-offset: 2px;
+}
+
+#app .three-message {
+  margin: 8px 18px 0;
+  color: #ffd27a;
+  font-size: 0.84rem;
+}
+
+#app .card .head h2 {
+  font-size: clamp(1.2rem, 1.7vw, 1.5rem);
+  letter-spacing: -0.025em;
+}
+
+#app .info p {
+  margin: 9px 0;
+  color: #b7c5d5;
+  font-size: 0.9rem;
+}
+
+#app #explanation {
+  color: var(--ink) !important;
+}
+
+#app #how {
+  margin-top: 16px;
+}
+
+#app #how summary {
+  gap: 8px;
+  color: #42d5f3;
+  font-size: 0.96rem;
+}
+
+#app #steps {
+  padding-left: 22px;
+}
+
+#app #steps li {
+  margin: 7px 0;
+  padding-left: 2px;
+}
+
+#app #tip {
+  margin-top: 14px;
+  padding: 10px 12px;
+  border-radius: 9px;
+  color: #c1d2e0;
+  background: rgba(31, 119, 150, 0.24);
+}
+
+#app #interactionHelp {
+  margin-top: 14px;
+  color: var(--ink);
+}
+
+#app #how > p:last-child {
+  margin-top: 14px;
+  padding: 10px 12px;
+  border: 1px solid #24415f;
+  border-radius: 9px;
+  background: rgba(40, 69, 98, 0.45);
+}
+
+#app #defBtn {
+  min-height: 44px;
+  padding: 6px 16px;
+  border-radius: 999px;
+}
+
+#app #stage {
+  position: relative;
+  display: block;
+  isolation: isolate;
+  overflow: hidden;
+  min-height: 420px;
+  margin: 0;
+  border: 0;
+  border-radius: 0;
+  background-color: #0a1727;
+  background-image: radial-gradient(#28445f 1px, transparent 1px);
+  background-size: 14px 14px;
+  box-shadow: none;
+}
+
+#app #stage svg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  max-width: none;
+  height: 100%;
+  margin: 0;
+  z-index: 1;
+  opacity: 1;
+  transition: opacity 220ms ease;
+}
+
+#app #threeCanvas {
+  position: absolute;
+  inset: 0;
+  display: block;
+  width: 100%;
+  height: 100%;
+  z-index: 0;
+  opacity: 0;
+  pointer-events: none;
+  touch-action: none;
+  cursor: grab;
+  transition: opacity 220ms ease;
+}
+
+#app #threeCanvas:active {
+  cursor: grabbing;
+}
+
+#app #stage.is-3d svg {
+  z-index: 0;
+  opacity: 0;
+  pointer-events: none;
+}
+
+#app #stage.is-3d #threeCanvas {
+  z-index: 1;
+  opacity: 1;
+  pointer-events: auto;
+}
+
+#app .three-controls {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: clamp(8px, 1.5vw, 12px);
+  padding: 12px 18px;
+  border-top: 1px solid #24415f;
+  background: rgba(14, 28, 44, 0.9);
+}
+
+#app .three-controls[hidden] {
+  display: none;
+}
+
+#app .three-controls > span,
+#app .three-camera-buttons {
+  padding: 6px 9px;
+  border: 1px solid rgba(75, 141, 181, 0.45);
+  border-radius: 10px;
+  background: rgba(5, 14, 27, 0.84);
+  color: #d3e2ef;
+  font-size: 0.76rem;
+  backdrop-filter: blur(8px);
+}
+
+#app .three-controls > span {
+  max-width: min(60%, 470px);
+  line-height: 1.35;
+}
+
+#app .three-keyboard-controls {
+  flex: 1 1 100%;
+  min-width: 0;
+  padding: 10px 12px;
+  border: 1px solid rgba(75, 141, 181, 0.45);
+  border-radius: 10px;
+  background: rgba(5, 14, 27, 0.84);
+  color: #d3e2ef;
+}
+
+#app .three-keyboard-controls summary {
+  color: #42d5f3;
+  cursor: pointer;
+}
+
+#app .three-keyboard-controls p {
+  margin: 8px 0;
+  color: #c2d4e5;
+  font-size: 0.82rem;
+  line-height: 1.45;
+}
+
+#app #threeWireControls:empty {
+  display: none;
+}
+
+#app #threeKeyboardStatus {
+  min-height: 1.4em;
+  margin-bottom: 0;
+}
+
+#app #threeTerminalControls,
+#app #threeSwitchControls {
+  display: flex;
+  flex-wrap: wrap;
+  min-width: 0;
+  gap: 6px;
+  margin-top: 8px;
+}
+
+#app .three-keyboard-controls button {
+  min-height: 44px;
+  padding: 7px 10px;
+  border: 1px solid #245075;
+  border-radius: 8px;
+  background: #0b1c31;
+  color: #e9f8ff;
+  font: inherit;
+  font-size: 0.82rem;
+  cursor: pointer;
+}
+
+#app .three-keyboard-controls button:hover,
+#app .three-keyboard-controls button[aria-pressed="true"] {
+  border-color: var(--cyan);
+}
+
+#app .three-keyboard-controls button:focus-visible,
+#menu #moreActivities summary:focus-visible,
+#menu #otherWaysToLearn summary:focus-visible {
+  outline: 2px solid #67e9ff;
+  outline-offset: 2px;
+}
+
+#app .three-camera-buttons {
+  display: flex;
+  flex-wrap: nowrap;
+  align-items: center;
+  gap: 5px;
+  width: fit-content;
+  max-width: 100%;
+}
+
+#app .three-camera-buttons button {
+  min-width: 44px;
+  min-height: 44px;
+  padding: 5px 9px;
+  border: 1px solid #245075;
+  border-radius: 7px;
+  background: #0b1c31;
+  color: #e9f8ff;
+  font: inherit;
+  font-size: 0.82rem;
+  cursor: pointer;
+}
+
+#app .three-camera-buttons button:hover {
+  border-color: var(--cyan);
+}
+
+#app .three-camera-buttons #reset3DView {
+  padding: 5px 10px;
+}
+
+#app .bar {
+  position: static;
+  grid-area: auto;
+  margin: 0;
+  padding: 12px 18px 16px;
+  border: 0;
+  border-top: 1px solid #24415f;
+  border-radius: 0;
+  background: rgba(14, 28, 44, 0.9);
+  box-shadow: none;
+}
+
+#app #status {
+  min-height: 1.4em;
+  margin: 0 0 10px;
+  color: #ecf3fa;
+  font-size: 0.9rem;
+  font-weight: 500;
+  text-align: center;
+}
+
+#app .tools {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 8px;
+}
+
+/* Tools grid: 2 columns for tablet and mobile */
+@media (max-width: 900px) {
+  #app .tools {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+#app .tools button {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  min-height: 44px;
+  padding: 8px 9px;
+  border-color: #17416a;
+  border-radius: 10px;
+  background: #091426;
+  color: var(--ink);
+  font-size: 0.84rem;
+  white-space: normal;
+  transition: border-color 180ms ease, box-shadow 180ms ease;
+}
+
+#app .tools-icon {
+  flex: 0 0 17px;
+  width: 17px;
+  height: 17px;
+  max-width: none;
+  margin: 0;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.8;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  touch-action: auto;
+}
+
+#app .tools button:hover {
+  border-color: var(--cyan);
+  box-shadow: 0 0 14px rgba(0, 229, 255, 0.1);
+}
+
+#app .tools #next {
+  border-color: var(--cyan);
+  background: linear-gradient(110deg, #00d9f5, #08a9fa);
+  color: #061a2b;
+}
+
+@media (max-width: 900px) {
+  #app .work {
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-areas:
+      "info"
+      "simulator";
+    gap: 16px;
+  }
+
+  #app #stage {
+    min-height: 360px;
+  }
+
+  #app .view-switch {
+    margin: 12px 12px 0;
+  }
+
+  #app .bar {
+    padding: 12px;
+  }
+}
+
+@media (max-width: 560px) {
+  #app .work {
+    gap: clamp(8px, 1.5vw, 12px);
+  }
+
+  #app .info {
+    padding: 18px;
+  }
+
+  #app #stage {
+    min-height: 320px;
+  }
+
+  #app .three-controls {
+    align-items: flex-start;
+    flex-direction: column;
+    gap: 6px;
+    width: 100%;
+    padding: 12px;
+  }
+
+  #app .three-controls > span {
+    max-width: 100%;
+    font-size: 0.78rem;
+  }
+
+  #app .three-camera-buttons {
+    align-self: flex-start;
+    flex-wrap: wrap;
+    width: 100%;
+  }
+
+  #app .three-camera-buttons #reset3DView {
+    min-width: 84px;
+  }
+
+  #app #threeTerminalControls,
+  #app #threeSwitchControls {
+    width: 100%;
+  }
+
+  #app .three-keyboard-controls button {
+    max-width: 100%;
+    white-space: normal;
+    overflow-wrap: anywhere;
+  }
+
+  #app .tools {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}

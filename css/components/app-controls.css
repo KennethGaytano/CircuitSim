@@ -1,0 +1,246 @@
+/* Layout */
+button,
+summary {
+  min-height: 44px;
+}
+[tabindex="-1"]:focus {
+  outline: none;
+}
+header {
+  justify-content: flex-start;
+  padding: 12px 16px 0;
+}
+header h1 {
+  font-size: 1.1rem;
+}
+nav {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: 6px;
+  overflow: visible;
+  padding: 10px 0 2px;
+}
+nav button {
+  border-radius: 10px;
+  padding: 5px 2px;
+  line-height: 1.2;
+  min-width: 0;
+}
+nav button b {
+  display: block;
+  font-size: 1rem;
+}
+nav button small {
+  display: block;
+  font-size: 0.76rem;
+  overflow-wrap: anywhere;
+}
+nav button.done::after {
+  content: none;
+}
+nav button.done b::after {
+  content: " \2713";
+}
+nav button[aria-current="true"] {
+  color: var(--card);
+}
+.head {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+.card .head h2 {
+  margin: 0;
+}
+summary {
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  color: var(--acc);
+  font-weight: 600;
+  font-size: 0.92rem;
+}
+summary::before {
+  content: "\25B8";
+}
+details[open] summary::before {
+  content: "\25BE";
+}
+details {
+  margin-top: 4px;
+}
+details ol {
+  margin-top: 0;
+}
+.bar {
+  position: sticky;
+  bottom: 0;
+  z-index: 1;
+  background: var(--bg);
+  padding: 8px 0 calc(8px + env(safe-area-inset-bottom));
+}
+#status {
+  margin: 0 0 6px;
+  text-align: center;
+  font-size: 0.95rem;
+}
+.tools {
+  margin: 0;
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 6px;
+}
+.tools button {
+  flex: 1 1 0;
+  min-width: 0;
+  padding: 6px 4px;
+  line-height: 1.2;
+}
+.tools #next {
+  background: var(--acc);
+  border-color: var(--acc);
+  color: var(--card);
+  font-weight: 700;
+}
+html {
+  scroll-padding-bottom: 130px;
+}
+body {
+  padding-bottom: 0;
+}
+.hero {
+  padding: 16px;
+}
+.hero svg {
+  max-width: 170px;
+  margin-bottom: 4px;
+}
+.hero h1 {
+  font-size: 1.5rem;
+}
+#start {
+  width: 100%;
+  max-width: 320px;
+}
+@media (max-height: 520px) {
+  .bar {
+    position: static;
+  }
+}
+@media (min-width: 52rem) {
+  .work {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) 440px;
+    grid-template-rows: auto 1fr;
+    grid-template-areas: "info stage" "info bar";
+    column-gap: 16px;
+    align-items: start;
+  }
+  .info {
+    grid-area: info;
+  }
+  #stage {
+    grid-area: stage;
+  }
+  .bar {
+    grid-area: bar;
+  }
+}
+/* Wiring board: touch and keyboard */
+#svg {
+  touch-action: manipulation;
+}
+#tmp {
+  pointer-events: none;
+}
+#svg .term:focus,
+#svg .tog:focus,
+#svg .hit:focus {
+  outline: none;
+}
+.term:focus-visible .area {
+  stroke: var(--acc);
+  stroke-width: 3;
+}
+.tog:focus-visible .box {
+  stroke: var(--acc);
+  stroke-width: 4;
+}
+.hit:focus-visible {
+  stroke: var(--acc);
+  stroke-opacity: 0.5;
+}
+.tools button {
+  font-size: 0.85rem;
+  flex: 1 1 auto;
+  white-space: nowrap;
+}
+.explanation {
+  padding-top: 4px;
+  color: var(--ink) !important;
+}
+.progress-card {
+  margin: 10px 0;
+  padding: 12px 14px;
+}
+.progress-card h2 {
+  margin: 0 0 4px;
+}
+#clearProgress,
+.secondary {
+  border: 1px solid var(--line);
+  background: var(--board);
+  color: var(--ink);
+  border-radius: 8px;
+  padding: 8px 12px;
+  font: inherit;
+  font-size: 0.9rem;
+  cursor: pointer;
+}
+#clearProgress {
+  margin-top: 8px;
+}
+#tutorialOpen {
+  margin: 0 4px 8px;
+}
+.tutorial-actions {
+  display: flex;
+  flex-wrap: nowrap;
+  gap: 8px;
+  margin-top: 16px;
+}
+.tutorial-actions button {
+  flex: 1 1 auto;
+  border: 1px solid var(--line);
+  background: var(--board);
+  color: var(--ink);
+  border-radius: 8px;
+  padding: 8px 12px;
+  font: inherit;
+  cursor: pointer;
+}
+#tutorialNext {
+  background: var(--acc);
+  border-color: var(--acc);
+  color: var(--card);
+}
+.info {
+  padding: 8px 12px;
+}
+.info p {
+  margin: 2px 0;
+}
+#stage {
+  margin-top: 6px;
+}
+nav {
+  padding-top: 8px;
+}
+.nm,
+.tl {
+  font-size: 12px;
+}
+.st {
+  font-size: 13px;
+}

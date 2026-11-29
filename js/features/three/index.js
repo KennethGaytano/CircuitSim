@@ -39,7 +39,7 @@ export function updateViewControls() {
   $("threeCanvas").setAttribute("aria-hidden", String(!threeState.view3D));
   $("threeCanvas").setAttribute(
     "aria-label",
-    `3D model of ${ACTS[simState.cur].title}. Click a switch or breaker to toggle it, drag between terminals to connect wires, drag a wire to remove it, or drag elsewhere to rotate. Keyboard controls are available below the model.`,
+    `3D model of ${ACTS[simState.cur].title}. Click a switch or breaker to toggle it, drag between terminals to connect wires, drag a wire to remove it, drag elsewhere to rotate, or pinch to zoom. Keyboard and zoom button controls are available below the model.`,
   );
 }
 

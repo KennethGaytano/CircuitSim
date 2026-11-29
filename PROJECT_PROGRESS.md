@@ -21,13 +21,13 @@
 - **Project purpose:** A browser-based interactive introduction to basic circuit wiring.
 - **Main technologies:** HTML, CSS, and JavaScript; Three.js is loaded on demand for the optional 3D view. No build step is documented.
 - **Current status:** In Progress
-- **Last updated:** 2026-11-29
+- **Last updated:** 2026-11-30
 
 ## Current Status
 
 Write a short, factual summary of where the project stands.
 
-- **Working features:** The source includes five guided wiring activities, saved progress, a tutorial, and circuit feedback. The optional 3D view renders all activities and stays synchronized with live wires and switch state; it supports terminal-to-terminal wire dragging, wire removal, and direct switch/breaker toggling with an animated lever. The 2D simulator remains the default.
+- **Working features:** The source includes five guided wiring activities, saved progress, a tutorial, and circuit feedback. The optional 3D view renders all activities and stays synchronized with live wires and switch state; it supports terminal-to-terminal wire dragging, wire removal, direct switch/breaker toggling with an animated lever, and mobile pinch zoom. The 2D simulator remains the default.
 - **Partially working features:** The landing page, activity menu, and wiring app share the dark electrical-lab theme. Landing-page entry points and simulator layouts were browser-checked at desktop and mobile widths. Broader circuit-building and progression flows still need testing.
 - **Features not started:** Not yet documented
 
@@ -38,6 +38,8 @@ Write a short, factual summary of where the project stands.
 | Landing page redesign | Needs testing | Dark-mode reference applied; duplicate activity-menu and tutorial shortcuts were removed from the landing page. The sandbox highlight and free-build wording were removed with the sandbox feature. Desktop and 320px/390px mobile layouts were browser-checked; remaining anchor links need testing. |
 | Wiring activities and learning tools | Needs testing | The app now offers five guided activities; push-button, fault-finding, and sandbox modes were removed. All activities retain Undo, Reset, Show guide, and Explain circuit. A headless DOM check confirmed five activity tabs, three primary menu cards, two expanded menu cards, and two hero highlights. Wires can be removed by dragging or keyboard activation. Broader circuit-building and progression flows remain untested. |
 | Toggleable 3D activity views | Needs testing | Three.js loads only when selected. Reusable 3D geometry covers the source, battery, switches, breaker, lamps, and outlet; only live wires are drawn. Desktop and mobile views were browser-checked. Keyboard camera rotation, terminal connect/remove, and switch operation were checked; other browsers and lower-powered devices remain untested. |
+| Mobile pinch zoom in 3D | Needs testing | Two-finger pinch zooms the 3D camera and cancels any active one-finger drag so it cannot rotate the camera or change wires. Verified with simulated touch events in headless Edge at 390px; physical touch devices and other browsers remain untested. |
+| Mobile swipe rotation in 3D | Needs testing | One-finger camera drags now use the same direction as the rotate buttons: swipe left/right changes left/right rotation and swipe up/down changes up/down rotation. Verified with simulated touch events in headless Chrome at 390px; physical touch devices and other browsers remain untested. |
 
 Use these status labels consistently:
 - `Not started`
@@ -47,6 +49,22 @@ Use these status labels consistently:
 - `Blocked`
 
 ## Recent Work
+
+### [2026-11-30] - Fix mobile swipe rotation in the 3D view
+
+- **Request:** Make one-finger mobile swipes rotate the 3D view in the same direction as the swipe: down goes down, up goes up, left goes left, and right goes right.
+- **Work completed:** Camera drags now reuse `rotate3DView()`, matching the existing rotate buttons. Horizontal drag direction was reversed; vertical behavior was kept. Pinch zoom, terminal/wire/switch drags, zoom buttons, and reset were left unchanged.
+- **Files changed:** `js/features/three/controls.js` and this progress file.
+- **Verification:** `node --check js/features/three/controls.js` and `git diff --check` passed. A headless Chrome check at 390px with simulated touch pointer events confirmed swipes of 50px changed theta by ±0.4 and phi by ±0.3 in the expected directions, with no runtime exceptions. Physical touch devices and other browsers remain untested.
+- **Remaining work:** Test the gesture on a real phone/tablet and in Safari/Firefox.
+
+### [2026-11-29] - Add mobile pinch zoom to the 3D view
+
+- **Request:** Let mobile users pinch to zoom in and out in the 3D circuit view.
+- **Work completed:** Two fingers on the 3D canvas now reuse the existing camera zoom limits, with fingers moving apart zooming closer and fingers moving together zooming farther. Starting a pinch cancels any active one-finger drag or wire preview, so the gesture does not rotate the camera, create a wire, remove a wire, or toggle a switch. The 3D help text and canvas description now mention pinch zoom.
+- **Files changed:** `js/features/three/controls.js`, `js/features/three/index.js`, `index.html`, and this progress file.
+- **Verification:** `node --check` passed for all JavaScript files and `git diff --check` passed. A headless Edge CDP check with 390px touch emulation confirmed `touch-action: none` on the canvas, camera radius `690 → 440` on zoom in, `440 → 880` on zoom out, unchanged camera angles during pinch, retained one-finger rotation, and no runtime exceptions.
+- **Remaining work:** Test the gesture on real phones/tablets and in Safari/Firefox.
 
 ### [2026-11-29] - Remove push button, fault finding, and sandbox modes
 
@@ -386,11 +404,13 @@ The checklist below is retained as historical test guidance; CSS and JavaScript 
 - Check touch vs mouse event handling
 
 ---
-**Last updated**: 2026-11-28
+**Last updated**: 2026-11-30
 
 **Change Log**:
 | Date | Summary |
 |---|---|
+| 2026-11-30 | Fixed one-finger mobile swipe rotation direction in the 3D view. |
+| 2026-11-29 | Added two-finger pinch zoom to the 3D circuit view. |
 | 2026-11-29 | Removed push-button, fault-finding, and sandbox activity modes with their UI text, logic, icons, and styles. |
 | 2026-11-29 | Reorganized CSS and JavaScript into modular files, moved assets, updated entry links, and removed superseded files. |
 | 2026-11-28 | Unified activity chooser card styles across Guided activities (01–03) and Explore 4 more activities (04–07). |
@@ -424,6 +444,8 @@ Do not turn suggestions into decisions unless the user approves them.
 
 | Date | Summary |
 |---|---|
+| 2026-11-30 | Fixed one-finger mobile swipe rotation direction in the 3D view. |
+| 2026-11-29 | Added two-finger pinch zoom to the 3D circuit view. |
 | 2026-11-29 | Removed push-button, fault-finding, and sandbox activity modes with their UI text, logic, icons, and styles. |
 | 2026-11-29 | Reorganized CSS and JavaScript into modular files, moved assets, updated entry links, and removed superseded files. |
 | 2026-11-28 | Unified activity chooser card styles across Guided activities (01–03) and Explore 4 more activities (04–07). |

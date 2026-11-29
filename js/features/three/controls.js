@@ -15,7 +15,43 @@ import {
 } from "./scene.js";
 import { threeState } from "./state.js";
 
+const MIN_ZOOM_RADIUS = 440;
+const MAX_ZOOM_RADIUS = 1100;
+
+function setZoomRadius(radius) {
+  threeState.cameraState.radius = Math.max(
+    MIN_ZOOM_RADIUS,
+    Math.min(MAX_ZOOM_RADIUS, radius),
+  );
+  setCameraPosition();
+}
+
 export function setupThreeControls(canvas) {
+  const touchPointers = new Map();
+  let pinchStartDistance = 0;
+  let pinchStartRadius = THREE_CAMERA_HOME.radius;
+
+  const touchDistance = () => {
+    const [first, second] = [...touchPointers.values()];
+    return first && second
+      ? Math.hypot(first.x - second.x, first.y - second.y)
+      : 0;
+  };
+
+  const cancelDrag = () => {
+    if (threeState.drag && threeState.drag.mode === "connect") {
+      clearPreviewWire3D();
+    }
+    threeState.drag = null;
+    canvas.style.cursor = "";
+  };
+
+  const removeTouchPointer = (event) => {
+    if (event.pointerType !== "touch") return;
+    touchPointers.delete(event.pointerId);
+    if (touchPointers.size < 2) pinchStartDistance = 0;
+  };
+
   canvas.addEventListener("pointerdown", (event) => {
     if (
       !threeState.view3D ||
@@ -24,6 +60,22 @@ export function setupThreeControls(canvas) {
       !threeState.raycaster
     )
       return;
+
+    canvas.setPointerCapture(event.pointerId);
+    if (event.pointerType === "touch") {
+      touchPointers.set(event.pointerId, {
+        x: event.clientX,
+        y: event.clientY,
+      });
+      if (touchPointers.size === 2) {
+        cancelDrag();
+        pinchStartDistance = touchDistance();
+        pinchStartRadius = threeState.cameraState.radius;
+        return;
+      }
+      if (touchPointers.size > 2) return;
+    }
+
     let mode = "camera";
     let terminalId = null;
     let wireIndex = null;
@@ -58,12 +110,26 @@ export function setupThreeControls(canvas) {
     } else if (mode === "switch") {
       canvas.style.cursor = "pointer";
     }
-    canvas.setPointerCapture(event.pointerId);
   });
 
   canvas.addEventListener("pointermove", (event) => {
+    if (!threeState.view3D) return;
+    if (event.pointerType === "touch" && touchPointers.has(event.pointerId)) {
+      touchPointers.set(event.pointerId, {
+        x: event.clientX,
+        y: event.clientY,
+      });
+      if (pinchStartDistance > 0 && touchPointers.size >= 2) {
+        const distance = touchDistance();
+        if (distance > 0) {
+          setZoomRadius(
+            (pinchStartRadius * pinchStartDistance) / distance,
+          );
+        }
+        return;
+      }
+    }
     if (
-      !threeState.view3D ||
       !threeState.drag ||
       threeState.drag.pointerId !== event.pointerId
     )
@@ -83,12 +149,7 @@ export function setupThreeControls(canvas) {
       const dy = event.clientY - threeState.drag.y;
       threeState.drag.x = event.clientX;
       threeState.drag.y = event.clientY;
-      threeState.cameraState.theta -= dx * 0.008;
-      threeState.cameraState.phi = Math.max(
-        0.2,
-        Math.min(1.42, threeState.cameraState.phi + dy * 0.006),
-      );
-      setCameraPosition();
+      rotate3DView(dx * 0.008, dy * 0.006);
     } else if (threeState.drag.mode === "connect") {
       const targetId = terminalAt3D(event, canvas);
       const end = targetId
@@ -99,6 +160,7 @@ export function setupThreeControls(canvas) {
   });
 
   canvas.addEventListener("pointerup", (event) => {
+    removeTouchPointer(event);
     if (!threeState.drag || threeState.drag.pointerId !== event.pointerId) return;
     const drag = threeState.drag;
     threeState.drag = null;
@@ -132,12 +194,14 @@ export function setupThreeControls(canvas) {
   });
 
   canvas.addEventListener("pointercancel", (event) => {
+    removeTouchPointer(event);
     if (!threeState.drag || threeState.drag.pointerId !== event.pointerId) return;
     if (threeState.drag.mode === "connect") clearPreviewWire3D();
     threeState.drag = null;
     canvas.style.cursor = "";
     requestThreeDraw();
   });
+  canvas.addEventListener("lostpointercapture", removeTouchPointer);
   canvas.addEventListener("wheel", (event) => {
     if (!threeState.view3D) return;
     event.preventDefault();
@@ -240,11 +304,7 @@ export function rotate3DView(thetaChange, phiChange) {
 }
 
 export function zoom3D(factor) {
-  threeState.cameraState.radius = Math.max(
-    440,
-    Math.min(1100, threeState.cameraState.radius * factor),
-  );
-  setCameraPosition();
+  setZoomRadius(threeState.cameraState.radius * factor);
 }
 
 export function reset3DView() {

@@ -30,6 +30,8 @@ export function setThreeMessage(message) {
 }
 
 export function updateViewControls() {
+  const viewMode = threeState.interactionMode === "view";
+
   $("stage").classList.toggle("is-3d", threeState.view3D);
   $("view2D").setAttribute("aria-pressed", String(!threeState.view3D));
   $("view3D").setAttribute("aria-pressed", String(threeState.view3D));
@@ -37,11 +39,21 @@ export function updateViewControls() {
   $("svg").inert = threeState.view3D;
   $("svg").setAttribute("aria-hidden", String(threeState.view3D));
   $("threeCanvas").setAttribute("aria-hidden", String(!threeState.view3D));
+  $("threeViewMode").setAttribute("aria-pressed", String(viewMode));
+  $("threeInteractMode").setAttribute("aria-pressed", String(!viewMode));
+  $("threeKeyboardControls").hidden = viewMode;
+  $("threeControlsHint").textContent = viewMode
+    ? "View mode: drag to rotate, pinch/scroll/buttons to zoom. Switch to Interact to edit wires and switches."
+    : "Interact mode: click a switch to toggle it, drag terminals to connect, drag a wire to remove, or drag empty space to rotate.";
   $("threeCanvas").setAttribute(
     "aria-label",
-    `3D model of ${ACTS[simState.cur].title}. Click a switch or breaker to toggle it, drag between terminals to connect wires, drag a wire to remove it, drag elsewhere to rotate, or pinch to zoom. Keyboard and zoom button controls are available below the model.`,
+    viewMode
+      ? `3D model of ${ACTS[simState.cur].title}. View mode. Drag to rotate, or pinch and zoom. Switch to Interact mode to edit wires and switches.`
+      : `3D model of ${ACTS[simState.cur].title}. Interact mode. Click a switch or breaker to toggle it, drag between terminals to connect wires, drag a wire to remove it, drag elsewhere to rotate, or pinch to zoom.`,
   );
 }
+
+
 
 export async function setViewMode(show3D) {
   if (threeState.view3D === show3D && (!show3D || threeState.renderer)) return;
@@ -90,6 +102,7 @@ export {
   attachThreeButtons,
   reset3DView,
   rotate3DView,
+  setThreeInteractionMode,
   zoom3D,
 } from "./controls.js";
 export {

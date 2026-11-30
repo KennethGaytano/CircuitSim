@@ -14,6 +14,7 @@
 <link rel="stylesheet" href="css/pages/home-shell.css">
 <link rel="stylesheet" href="css/pages/menu.css">
 <link rel="stylesheet" href="css/pages/simulator.css">
+<link rel="stylesheet" href="css/pages/builder.css">
 <link rel="stylesheet" href="css/responsive.css">
 <link rel="stylesheet" href="css/pages/home-theme.css">
 <link rel="icon" type="image/svg+xml" href="assets/icons/circuitsim-icon.svg">
@@ -92,6 +93,7 @@
   <details id="otherWaysToLearn">
     <summary>More ways to learn</summary>
     <div class="menu-extra-actions">
+      <button id="buildModeOpen" class="secondary" type="button">Open build mode</button>
       <button id="tutorialOpen" class="secondary" type="button">Start the beginner tutorial</button>
     </div>
   </details>
@@ -130,7 +132,11 @@
         <canvas id="threeCanvas" role="img" aria-hidden="true"></canvas>
       </div>
       <div id="threeControls" class="three-controls" hidden>
-        <span>Click switch/breaker: toggle · Drag terminals: connect · Drag wire: remove · Drag elsewhere: rotate · Pinch/scroll/buttons: zoom</span>
+        <span id="threeControlsHint">View mode: drag to rotate, pinch/scroll/buttons to zoom. Switch to Interact to edit wires and switches.</span>
+        <div class="three-mode-buttons" role="group" aria-label="3D interaction mode">
+          <button id="threeViewMode" type="button" aria-pressed="true">View</button>
+          <button id="threeInteractMode" type="button" aria-pressed="false">Interact</button>
+        </div>
         <div class="three-camera-buttons" role="group" aria-label="3D camera controls">
           <button id="rotateLeft3D" type="button" aria-label="Rotate view left">←</button>
           <button id="rotateRight3D" type="button" aria-label="Rotate view right">→</button>
@@ -163,6 +169,91 @@
   </div>
 </main>
 </div>
+<div id="builder" hidden>
+<header class="page-header">
+  <div class="container page-header-inner builder-header-inner">
+    <button id="buildBack" type="button">‹ Activities</button>
+    <div class="builder-header-title">
+      <h1 id="buildTitle" tabindex="-1">Build mode</h1>
+      <p class="builder-header-subtitle">Activity-based 3D construction workspace</p>
+    </div>
+    <label class="builder-activity-picker">
+      <span>Activity</span>
+      <select id="buildActivitySelect"></select>
+    </label>
+  </div>
+</header>
+<main class="container page-main builder-main">
+    <div class="builder-toolbar" role="toolbar" aria-label="Build mode tools">
+      <button id="buildUndo" type="button" class="builder-btn" disabled>Undo</button>
+      <button id="buildRedo" type="button" class="builder-btn" disabled>Redo</button>
+      <button id="buildDelete" type="button" class="builder-btn" disabled>Delete</button>
+      <button id="buildRotate" type="button" class="builder-btn" disabled>Rotate</button>
+      <button id="buildReset" type="button" class="builder-btn">Reset</button>
+      <button id="buildSave" type="button" class="builder-btn">Save</button>
+      <button id="buildClearSave" type="button" class="builder-btn">Clear Save</button>
+      <button id="buildSimulate" type="button" class="builder-btn builder-btn-primary">Simulate</button>
+      <div class="builder-view-switch" role="group" aria-label="Builder interaction mode">
+        <button id="buildModeView" type="button" class="builder-btn" aria-pressed="true">View</button>
+        <button id="buildModeInteract" type="button" class="builder-btn" aria-pressed="false">Interact</button>
+      </div>
+      <div class="builder-view-switch" role="group" aria-label="Builder view">
+        <button id="buildView3D" type="button" class="builder-btn" aria-pressed="true">3D</button>
+        <button id="buildView2D" type="button" class="builder-btn" aria-pressed="false">2D</button>
+      </div>
+    </div>
+  <div class="builder-layout">
+    <aside class="builder-panel" aria-labelledby="buildToolboxTitle">
+      <h2 id="buildToolboxTitle">Activity components</h2>
+      <p class="builder-muted">Only materials needed for this activity are shown.</p>
+      <div id="buildPalette" class="builder-palette"></div>
+      <section class="builder-info-block" aria-labelledby="buildGoalTitle">
+        <h3 id="buildGoalTitle">Goal</h3>
+        <p id="buildGoal"></p>
+        <ol id="buildSteps"></ol>
+        <p id="buildTip" class="builder-tip"></p>
+      </section>
+    </aside>
+    <section class="builder-workspace" aria-label="Build workspace">
+      <div class="builder-workspace-head">
+        <p id="buildStatus" role="status" aria-live="polite">Build mode is ready.</p>
+        <p class="builder-counts"><span><strong id="buildComponentCount">0</strong> components</span><span><strong id="buildWireCount">0</strong> wires</span></p>
+      </div>
+      <div id="buildStage" class="builder-stage">
+        <div id="buildCanvas3DWrap" class="builder-canvas">
+          <canvas id="build3DCanvas" aria-label="3D build workspace"></canvas>
+          <div id="buildEmpty3D" class="builder-empty-state">
+            <p class="builder-empty-title">Empty 3D workspace</p>
+            <p>Tap a component in the toolbox, then tap here to place it. You can also drag components here. Switch to Interact to move placed parts.</p>
+          </div>
+        </div>
+        <div id="buildCanvas2D" class="builder-canvas" hidden>
+          <svg id="build2DSvg" class="build-2d-svg" viewBox="0 0 360 260" aria-label="2D schematic workspace"></svg>
+          <div id="buildEmpty2D" class="builder-empty-state">
+            <p class="builder-empty-title">2D schematic view</p>
+            <p>Tap a toolbox component, then tap here to place it, or place it in 3D and the schematic will appear automatically.</p>
+          </div>
+        </div>
+      </div>
+    </section>
+    <aside class="builder-panel" aria-labelledby="buildPropertiesTitle">
+      <h2 id="buildPropertiesTitle">Properties</h2>
+      <div id="buildProperties"></div>
+    </aside>
+  </div>
+</main>
+</div>
+<dialog id="buildResetDialog" class="builder-confirm-dialog" aria-labelledby="buildResetTitle" aria-describedby="buildResetDescription">
+  <div class="builder-confirm-card">
+    <p class="builder-confirm-kicker">Build mode</p>
+    <h2 id="buildResetTitle">Reset this build?</h2>
+    <p id="buildResetDescription">This removes all components and wires from the current workspace. This action cannot be undone.</p>
+    <div class="builder-confirm-actions">
+      <button id="buildResetCancel" type="button" class="builder-btn">Keep building</button>
+      <button id="buildResetConfirm" type="button" class="builder-btn builder-btn-danger">Reset build</button>
+    </div>
+  </div>
+</dialog>
 <dialog id="tutorial" aria-labelledby="tutorialTitle">
   <div class="dlg">
     <h2 id="tutorialTitle">First circuit tutorial</h2>

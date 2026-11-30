@@ -81,15 +81,17 @@ export function setupThreeControls(canvas) {
     let wireIndex = null;
     let toggleId = null;
 
-    terminalId = terminalAt3D(event, canvas);
-    if (terminalId) {
-      mode = "connect";
-    } else {
-      wireIndex = wireAt3D(event, canvas);
-      if (Number.isInteger(wireIndex)) mode = "remove";
-      else {
-        toggleId = switchAt3D(event, canvas);
-        if (toggleId) mode = "switch";
+    if (threeState.interactionMode === "interact") {
+      terminalId = terminalAt3D(event, canvas);
+      if (terminalId) {
+        mode = "connect";
+      } else {
+        wireIndex = wireAt3D(event, canvas);
+        if (Number.isInteger(wireIndex)) mode = "remove";
+        else {
+          toggleId = switchAt3D(event, canvas);
+          if (toggleId) mode = "switch";
+        }
       }
     }
 
@@ -145,16 +147,26 @@ export function setupThreeControls(canvas) {
       canvas.style.cursor = "grabbing";
     }
     if (threeState.drag.mode === "camera") {
-      const dx = event.clientX - threeState.drag.x;
-      const dy = event.clientY - threeState.drag.y;
-      threeState.drag.x = event.clientX;
-      threeState.drag.y = event.clientY;
-      rotate3DView(dx * 0.008, dy * 0.006);
+      const moveEvents = event.getCoalescedEvents?.() || [event];
+      const rect = canvas.getBoundingClientRect();
+      const sensitivity = 3.2 / Math.max(rect.width, 1);
+      for (const moveEvent of moveEvents) {
+        const dx = moveEvent.clientX - threeState.drag.x;
+        const dy = moveEvent.clientY - threeState.drag.y;
+        threeState.drag.x = moveEvent.clientX;
+        threeState.drag.y = moveEvent.clientY;
+        rotate3DView(dx * sensitivity, dy * sensitivity);
+      }
     } else if (threeState.drag.mode === "connect") {
-      const targetId = terminalAt3D(event, canvas);
-      const end = targetId
-        ? pos3D(targetId)
-        : pointerPoint3D(event, canvas);
+      const start = pos3D(threeState.drag.terminalId);
+      const moveEvents = event.getCoalescedEvents?.() || [event];
+      let end = null;
+      for (const moveEvent of moveEvents) {
+        const targetId = terminalAt3D(moveEvent, canvas);
+        end = targetId
+          ? pos3D(targetId)
+          : pointerPoint3D(moveEvent, canvas, start);
+      }
       if (end) updatePreviewWire3D(end);
     }
   });
@@ -242,11 +254,12 @@ export function switchAt3D(event, canvas) {
   return hit ? hit.object.userData.toggleId : null;
 }
 
-export function pointerPoint3D(event, canvas) {
+export function pointerPoint3D(event, canvas, start = null) {
   if (!setThreePointerRay(event, canvas)) return null;
   const T = window.THREE;
-  const boardPlane = new T.Plane(new T.Vector3(0, 0, 1), -26);
-  return threeState.raycaster.ray.intersectPlane(boardPlane, new T.Vector3());
+  const dragHeight = Number.isFinite(start?.z) ? start.z : 23;
+  const terminalPlane = new T.Plane(new T.Vector3(0, 0, 1), -dragHeight);
+  return threeState.raycaster.ray.intersectPlane(terminalPlane, new T.Vector3());
 }
 
 export function createPreviewWire3D(start) {
@@ -294,6 +307,19 @@ export function clearPreviewWire3D() {
   threeState.previewWire = null;
 }
 
+export function setThreeInteractionMode(mode) {
+  if (threeState.interactionMode === mode) return;
+  threeState.interactionMode = mode;
+  if (mode === "view") {
+    if (threeState.drag && threeState.drag.mode === "connect") clearPreviewWire3D();
+    threeState.drag = null;
+    const canvas = $("threeCanvas");
+    if (canvas) canvas.style.cursor = "";
+    threeState.keyboardTerminalSelection = null;
+  }
+  updateViewControls();
+}
+
 export function rotate3DView(thetaChange, phiChange) {
   threeState.cameraState.theta += thetaChange;
   threeState.cameraState.phi = Math.max(
@@ -315,6 +341,8 @@ export function reset3DView() {
 export function attachThreeButtons() {
   $("view2D").onclick = () => setViewMode(false);
   $("view3D").onclick = () => setViewMode(true);
+  $("threeViewMode").onclick = () => setThreeInteractionMode("view");
+  $("threeInteractMode").onclick = () => setThreeInteractionMode("interact");
   $("rotateLeft3D").onclick = () => rotate3DView(-0.14, 0);
   $("rotateRight3D").onclick = () => rotate3DView(0.14, 0);
   $("rotateUp3D").onclick = () => rotate3DView(0, -0.12);

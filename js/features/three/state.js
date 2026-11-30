@@ -20,5 +20,6 @@ export const threeState = {
   renderedActivity: -1,
   cameraState: { ...THREE_CAMERA_HOME },
   view3D: false,
+  interactionMode: "view",
   keyboardTerminalSelection: null,
 };

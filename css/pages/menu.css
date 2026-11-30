@@ -87,7 +87,7 @@
 
 #menu .menu-extra-actions {
   display: flex;
-  flex-wrap: nowrap;
+  flex-wrap: wrap;
   gap: 10px;
   padding-top: 10px;
 }

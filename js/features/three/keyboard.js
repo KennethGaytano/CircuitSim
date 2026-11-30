@@ -39,6 +39,11 @@ export function updateThreeKeyboardWireControls() {
     button.dataset.wireIndex = String(index);
     button.textContent = `Remove wire: ${terminalLabel(a)} to ${terminalLabel(b)}`;
     button.addEventListener("click", () => {
+      if (threeState.interactionMode === "view") {
+        $("threeKeyboardStatus").textContent =
+          "Switch to Interact mode to edit wires.";
+        return;
+      }
       simState.wires.splice(index, 1);
       update();
       $("threeKeyboardStatus").textContent =
@@ -76,6 +81,11 @@ export function renderThreeKeyboardControls() {
       button.setAttribute("aria-pressed", "false");
       button.textContent = terminalLabel(id);
       button.addEventListener("click", () => {
+        if (threeState.interactionMode === "view") {
+          $("threeKeyboardStatus").textContent =
+            "Switch to Interact mode to edit wires.";
+          return;
+        }
         if (!threeState.keyboardTerminalSelection) {
           threeState.keyboardTerminalSelection = id;
           button.setAttribute("aria-pressed", "true");
@@ -114,9 +124,14 @@ export function renderThreeKeyboardControls() {
     const button = document.createElement("button");
     button.type = "button";
     button.dataset.switchId = component.id;
-    button.addEventListener("click", () =>
-      toggleCircuitSwitch(component.id),
-    );
+    button.addEventListener("click", () => {
+      if (threeState.interactionMode === "view") {
+        $("threeKeyboardStatus").textContent =
+          "Switch to Interact mode to operate switches.";
+        return;
+      }
+      toggleCircuitSwitch(component.id);
+    });
     switchControls.appendChild(button);
   });
 

@@ -2,13 +2,14 @@ import { ACTS, activityCount } from "../config/activities.js";
 import { ico } from "../config/icons.js";
 import { $ } from "../core/dom.js";
 import { simState } from "../core/state.js";
+import { openSavedBuildMode } from "./builder/index.js";
 import { load } from "./simulator.js";
 import { clearSavedProgress, persist } from "./storage.js";
 import { render3D, resize3D } from "./three/index.js";
 import { threeState } from "./three/state.js";
 
 export function show(view, focusId) {
-  ["home", "menu", "app"].forEach((v) => ($(v).hidden = v !== view));
+  ["home", "menu", "app", "builder"].forEach((v) => ($(v).hidden = v !== view));
   window.scrollTo(0, 0);
   if (focusId) $(focusId).focus({ preventScroll: true });
 }
@@ -74,4 +75,5 @@ export function setupNavigation() {
   $("menuBtn").onclick = openMenu;
   $("homeBtn").onclick = () => show("home", "homeTitle");
   $("clearProgress").onclick = clearProgress;
+  $("buildModeOpen").onclick = () => openSavedBuildMode(simState.cur);
 }

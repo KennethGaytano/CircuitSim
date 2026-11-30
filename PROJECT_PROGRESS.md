@@ -27,7 +27,7 @@
 
 Write a short, factual summary of where the project stands.
 
-- **Working features:** The source includes five guided wiring activities, saved progress, a tutorial, and circuit feedback. The optional 3D view renders all activities and stays synchronized with live wires and switch state; it supports terminal-to-terminal wire dragging, wire removal, direct switch/breaker toggling with an animated lever, and mobile pinch zoom. The 2D simulator remains the default.
+- **Working features:** The source includes five guided wiring activities, saved progress, a tutorial, and circuit feedback. The optional 3D view renders all activities and stays synchronized with live wires and switch state; it supports terminal-to-terminal wire dragging, wire removal, direct switch/breaker toggling with an animated lever, and mobile pinch zoom. The 2D simulator remains the default. Build mode now opens from the activity menu with a workspace, activity-based component toolbox, tap-to-place or drag/drop placement, movable components, wiring, simulation, and save/load; placed switches can be dragged or tapped without losing either action.
 - **Partially working features:** The landing page, activity menu, and wiring app share the dark electrical-lab theme. Landing-page entry points and simulator layouts were browser-checked at desktop and mobile widths. Broader circuit-building and progression flows still need testing.
 - **Features not started:** Not yet documented
 
@@ -40,6 +40,8 @@ Write a short, factual summary of where the project stands.
 | Toggleable 3D activity views | Needs testing | Three.js loads only when selected. Reusable 3D geometry covers the source, battery, switches, breaker, lamps, and outlet; only live wires are drawn. Desktop and mobile views were browser-checked. Keyboard camera rotation, terminal connect/remove, and switch operation were checked; other browsers and lower-powered devices remain untested. |
 | Mobile pinch zoom in 3D | Needs testing | Two-finger pinch zooms the 3D camera and cancels any active one-finger drag so it cannot rotate the camera or change wires. Verified with simulated touch events in headless Edge at 390px; physical touch devices and other browsers remain untested. |
 | Mobile swipe rotation in 3D | Needs testing | One-finger camera drags now use the same direction as the rotate buttons: swipe left/right changes left/right rotation and swipe up/down changes up/down rotation. Verified with simulated touch events in headless Chrome at 390px; physical touch devices and other browsers remain untested. |
+| 3D View/Interact mode | Needs testing | 3D defaults to View mode so drags rotate/zoom without editing. Interact mode enables terminal connect, wire remove, and switch toggle; keyboard edit controls are hidden/blocked in View mode. Verified with simulated headless Chrome checks at 390px; physical touch devices and other browsers remain untested. |
+| Build mode foundation | In progress | Menu opens build mode with selected activity goal, activity-based toolbox, editable 3D/2D workspace, properties panel, wiring, simulation, and save/load. Switch/breaker placement supports dragging and tap-to-toggle with on/off animation; 2D wires use guided-style outward cubic curves, wires between the same components are separated visually, terminal labels draw above them, and touch users can tap-to-place components. The properties panel now has designed empty and selected states; tablet/mobile layouts have dedicated arrangements. 3D animation, wire-drag pointer alignment, and keyboard/screen-reader editing still need manual browser verification. |
 
 Use these status labels consistently:
 - `Not started`
@@ -50,12 +52,207 @@ Use these status labels consistently:
 
 ## Recent Work
 
+### [2026-11-30] - Match activity wire drag to build mode cursor
+
+- **Request:** Make guided activity 3D wire dragging follow the cursor the same way as build mode.
+- **Work completed:** `pointerPoint3D()` now accepts the active terminal as the projection height instead of assuming `z=23`. The guided connect drag passes the start terminal and processes coalesced pointer events, so the preview wire free end uses the latest cursor sample on the same plane as the start terminal.
+- **Files changed:** `js/features/three/controls.js` and this progress file.
+- **Verification:** `node --check` and `git diff --check` passed. Headless Chrome confirmed a custom drag height of `17.5` is preserved and three sample cursor positions project exactly back to their input screen coordinates.
+
+### [2026-11-30] - Align 3D and 2D component positions
+
+- **Request:** Keep component positions visually consistent when switching between the 3D workspace and 2D schematic; fix the inverted vertical/depth axis without changing X, component size, or scale.
+- **Work completed:** `mapBuild3DTo2D()` and `mapBuild2DTo3D()` keep the existing X mirror required by the default camera and remove the extra Y mirror, so front/bottom 3D positions map to the bottom of the 2D schematic and back/top 3D positions map to the top. Save format moved to version 3; version 1 and 2 snapshots are migrated by recomputing both coordinate pairs through the corrected shared conversion before restore.
+- **Files changed:** `js/core/buildModel.js` and this progress file.
+- **Verification:** `node --check` and `git diff --check` passed. Headless Chrome confirmed 3D bottom-right `(-90, 70)` maps to 2D `(290.45, 203.89)`, 3D back-left `(90, -70)` maps to `(69.55, 56.11)`, round-trips return the original 3D point, 3D and 2D drags update the opposite coordinate pair, view switching leaves positions unchanged, and an old v2 save migrates to v3 with corrected `y2d`.
+
+### [2026-11-30] - Hide empty 3D hint during palette placement
+
+- **Request:** Hide the empty 3D workspace hint as soon as a component is selected or dragged from Activity components.
+- **Work completed:** The 3D empty hint now hides when a palette type is armed, when a palette drag starts, or once a component exists. It returns when placement is cancelled or the drag ends without placing anything.
+- **Files changed:** `js/features/builder/ui.js` and this progress file.
+- **Verification:** `node --check` and `git diff --check` passed. Headless Chrome confirmed the hint is visible initially, hidden after arming and after drag start, and visible again after cancelling arming or ending the drag without placement.
+
+### [2026-11-30] - Stop palette drag popups blocking hover
+
+- **Request:** Stop Activity component palette popups from blocking hover while dragging components.
+- **Work completed:** Palette buttons no longer set native `title` tooltips; the same instructions moved to `aria-label`. Dragging now uses a transparent native drag image and dims/disables pointer handling on the source button, so the custom workspace hover preview stays visible and the palette item does not sit under the cursor.
+- **Files changed:** `js/features/builder/ui.js`, `css/pages/builder.css`, and this progress file.
+- **Verification:** `node --check` and `git diff --check` passed. Headless Chrome confirmed no palette `title`, a descriptive `aria-label`, one transparent `setDragImage` call, a dimmed pointer-inactive source button during drag, and cleanup on drag end.
+
+### [2026-11-30] - Hide labels while dragging components
+
+- **Request:** Remove component labels from view while dragging components.
+- **Work completed:** 3D labels are now named, hidden when a drag threshold is crossed, and restored on pointer release. 2D component groups receive a `dragging` class during movement, hiding their component label and related terminal labels until release.
+- **Files changed:** `js/features/builder/scene.js`, `js/features/builder/schematic2D.js`, `css/pages/builder.css`, and this progress file.
+- **Verification:** `node --check` and `git diff --check` passed. Headless Chrome confirmed the 3D label goes `visible: false` during drag and `true` after release, while the 2D label goes `opacity: 0` during drag and `1` after release.
+
+### [2026-11-30] - Keep build labels out of pointer hover
+
+- **Request:** Stop component labels from blocking component hover while dragging.
+- **Work completed:** 3D component label planes now use a no-op raycast, so they render normally but never intercept pointer hits. 2D component and terminal labels now explicitly use `pointer-events: none`, preserving pointer handling on the component body and terminal hit targets.
+- **Files changed:** `js/features/builder/scene.js`, `css/pages/builder.css`, and this progress file.
+- **Verification:** `node --check` and `git diff --check` passed. Headless Chrome confirmed the 3D label produces zero raycast hits and the 2D label computes `pointer-events: none`.
+
+### [2026-11-30] - Style the build activity dropdown
+
+- **Request:** Design the Activity dropdown in the build header.
+- **Work completed:** Added a dark custom select treatment, clearer label spacing, a matching chevron, hover/focus states, and option colors.
+- **Files changed:** `css/pages/builder.css` and this progress file.
+- **Verification:** Not run; native dropdown popup appearance can vary by browser and operating system.
+
+### [2026-11-30] - Synchronize 3D and 2D component positions
+
+- **Request:** Make component positions match between the 3D model and the 2D model.
+- **Work completed:** Added shared coordinate mapping between the 3D placement area (`x -110..110`, `y -90..90`) and the 2D component area (`x 45..315`, `y 35..225`). Placement and movement now update both coordinate systems, so 3D edits appear at the equivalent 2D position and vice versa; 2D placement/move bounds were aligned with the fixed mapping range.
+- **Files changed:** `js/core/buildModel.js`, `js/features/builder/schematic2D.js`, and this progress file.
+- **Verification:** `node --check` and `git diff --check` passed. Headless Chrome confirmed `(55,45)` maps to `(247.5,177.5)`, `(-55,-45)` maps to `(112.5,82.5)`, `(90,70)` maps back to `(-73.33,-56.84)`, and edge values round-trip to `(110,90)` / `(315,225)`.
+
+### [2026-11-30] - Avoid selection during placement and toggling
+
+- **Request:** Do not highlight a newly placed component, and do not highlight a switch while toggling it.
+- **Work completed:** Placement no longer auto-selects the new component in either model state or 3D/2D callers. Toggling switches/breakers clears selection, and 3D/2D interact-mode selection is deferred until pointer release, so a toggle tap never selects the component while it is being used. Ordinary component clicks and drags still select after release.
+- **Files changed:** `js/core/buildModel.js`, `js/features/builder/scene.js`, `js/features/builder/schematic2D.js`, and this progress file.
+- **Verification:** `node --check` and `git diff --check` passed. Headless Chrome confirmed placement has `selectedId: null` with zero 2D highlights, a preselected switch toggle clears selection with zero highlights while switching state, and an ordinary lamp click selects with one highlight. 3D pointer timing still needs manual browser verification.
+
+### [2026-11-30] - Style the build mode Activities button
+
+- **Request:** Fix the Activities button in the build header.
+- **Work completed:** Styled the button to match the builder's dark controls, including hover, keyboard focus, and reduced-motion behavior.
+- **Files changed:** `css/pages/builder.css` and this progress file.
+- **Verification:** Not run; visual browser check remains outstanding.
+
+### [2026-11-30] - Finish build workspace panel styling
+
+- **Request:** Finish the builder elements that did not have a design.
+- **Work completed:** Added a clear empty state for Properties and styled selected component values as readable rows. Refined toolbar selected, hover, focus, and reduced-motion states; added visual hierarchy for the activity goal and tip; improved counts and empty workspace copy; and adjusted tablet/mobile builder layouts.
+- **Files changed:** `js/features/builder/ui.js`, `css/pages/builder.css`, and this progress file.
+- **Verification:** Not run. Manual browser review is still recommended at desktop, tablet, and phone widths.
+
+### [2026-11-30] - Highlight selected build components
+
+- **Request:** Make selected components clearly highlighted.
+- **Work completed:** Selected 3D components now show a temporary cyan emissive tint with no selection ring; selection changes restore the original materials. Selected 2D components now show a cyan outline with glow and a thicker cyan border while keeping existing lit/switch-state colors.
+- **Files changed:** `js/features/builder/scene.js`, `js/features/builder/schematic2D.js`, `css/pages/builder.css`, and this progress file.
+- **Verification:** `node --check` and `git diff --check` passed. Headless Chrome confirmed no 3D selection ring/glow meshes remain, emissive materials change and restore correctly, and the 2D schematic shows exactly one selected group, one selection outline, a 3px cyan border, and cyan glow styling.
+
+### [2026-11-30] - Match build placement hover preview to component
+
+- **Request:** Make the pre-placement hover preview the same shape and size as the component being placed.
+- **Work completed:** The 3D hover preview now reuses the real component mesh builder in a translucent preview mode, so batteries, sources, switches, breakers, lamps, and outlets show their actual geometry, terminals, and dimensions. Drag-and-drop previews use the dragged palette type, and previews are rebuilt/disposed when the armed type changes and hidden on placement, cancellation, drag leave, or drop.
+- **Files changed:** `js/features/builder/scene.js`, `js/features/builder/ui.js`, and this progress file.
+- **Verification:** `node --check` and `git diff --check` passed. Headless Chrome confirmed a lamp preview has the same bounds as a placed lamp (`88 x 55 x 35.94`), matching visible geometry types, visible translucent materials, and correct hiding when placement is cancelled.
+
+### [2026-11-30] - Build mode UI/UX priority fixes
+
+- **Request:** Review build mode UI/UX and choose the highest-value fixes.
+- **Work completed:** Added tap-to-arm/tap-to-place support for touch users in both 3D and 2D while keeping drag/drop. Palette items now show armed state with `aria-pressed`, workspace help text explains both placement methods, 2D terminal hit targets grew from radius 5 to 12 with the visible dot no longer blocking clicks, status messages use ok/warn/bad colors, Reset and Clear Save ask for confirmation, and edits now clear stale simulation/lamp results.
+- **Files changed:** `js/core/buildModel.js`, `js/features/builder/ui.js`, `js/features/builder/scene.js`, `js/features/builder/schematic2D.js`, `js/features/builder/index.js`, `index.html`, `css/pages/builder.css`, and this progress file.
+- **Verification:** `node --check` passed for all changed JavaScript and `git diff --check` passed. Headless Chrome confirmed palette click arms the battery with `aria-pressed="true"`, tapping the 2D workspace places it with saved 2D coordinates, clears armed state, and terminal hit targets use radius 12 with pointer-transparent visible dots.
+- **Remaining work:** Accessibility review still needs keyboard/screen-reader editing for canvas content, and 768–1100px panel layout still needs visual testing.
+
+### [2026-11-30] - Match guided 2D wire curves in build mode
+
+- **Request:** Copy the wire curve style from guided activity 2D diagrams into build mode 2D.
+- **Work completed:** Build-mode wires now use cubic curves with control points leaving each terminal outward from its side, matching the guided diagram style at the smaller build-component scale. The existing offset for multiple wires between the same pair is preserved.
+- **Files changed:** `js/features/builder/schematic2D.js` and this progress file.
+- **Verification:** `node --check` and `git diff --check` passed. A headless Chrome render produced two distinct guided-style cubic paths for a battery/lamp connected on both sides.
+- **Remaining work:** Visually compare dense build circuits against guided diagrams at desktop and mobile sizes.
+
+### [2026-11-30] - Keep 2D terminal labels above wires
+
+- **Request:** Keep terminal labels such as A, B, +, and − visible instead of letting wires cover them.
+- **Work completed:** Terminal labels now render in a final SVG layer above wires and components, with a dark text outline and `pointer-events: none` so they stay readable without blocking wire/terminal interaction.
+- **Files changed:** `js/features/builder/schematic2D.js`, `css/pages/builder.css`, and this progress file.
+- **Verification:** `node --check` and `git diff --check` passed. A headless Chrome render confirmed all four labels are in the final layer and the layer does not intercept pointer events.
+- **Remaining work:** Visually confirm label spacing with dense circuits and small screens.
+
+### [2026-11-30] - Separate overlapping 2D wires
+
+- **Request:** Fix the 2D view showing only one wire when two components are connected on both sides.
+- **Work completed:** Wires between the same pair of components now receive small opposite perpendicular bends, so both paths remain visible while still starting and ending at their original terminals.
+- **Files changed:** `js/features/builder/schematic2D.js` and this progress file.
+- **Verification:** `node --check` and `git diff --check` passed. A headless Chrome render with two wires between a battery and a lamp produced two distinct SVG paths.
+- **Remaining work:** Visually confirm dense wiring layouts at desktop and mobile sizes.
+
+### [2026-11-30] - Align 3D wire drag preview with pointer
+
+- **Request:** Fix the wire drag preview so its free end follows the cursor instead of appearing below it.
+- **Work completed:** Build mode now projects the free wire end onto a plane at the starting terminal's height instead of the platform surface. The guided 3D view now uses the terminal height (`z=23`) for its pointer plane.
+- **Files changed:** `js/features/builder/scene.js`, `js/features/three/controls.js`, and this progress file.
+- **Verification:** `node --check` passed for the changed JavaScript files and `git diff --check` passed. Manual browser confirmation is still needed.
+- **Remaining work:** Check wire dragging visually on desktop and touch screens.
+
+### [2026-11-30] - Move and animate build-mode switches
+
+- **Request:** Let users move a placed switch instead of toggling it as soon as they grab it, and add on/off toggle animation.
+- **Work completed:** Build-mode switches, 3-way switches, and breakers now start a normal drag on pointer down. They toggle only when the pointer is released without movement. The 3D rocker/lever now animates between its off and on angles, and the 2D component box shows on/off colors with a short toggle animation.
+- **Files changed:** `js/features/builder/scene.js`, `js/features/builder/schematic2D.js`, `css/pages/builder.css`, and this progress file.
+- **Verification:** `node --check` passed for the changed JavaScript files and `git diff --check` passed. A headless Chrome check confirmed a 2D switch tap toggles once and a 2D switch drag moves the component without toggling. The 3D animation code was reviewed but not browser-verified in this task.
+- **Remaining work:** Manually verify the 3D rocker/lever animation and mobile touch behavior in a browser.
+
+### [2026-11-30] - Stage 3 build mode 3D placement start
+
+- **Request:** Continue with Stage 3.
+- **Work completed:** Added a real 3D build canvas and shared-model placement actions. Users can drag activity toolbox components into the empty 3D workspace; placed components can be selected, moved in Interact mode, rotated, deleted, and tracked in the properties panel/counts. Added undo/redo history for placement/move/rotate/delete. Also improved existing 3D rotation accuracy with canvas-normalized deltas and coalesced pointer events.
+- **Files changed:** `js/core/buildModel.js`, `js/features/builder/index.js`, `js/features/builder/ui.js`, `js/features/builder/scene.js`, `index.html`, `css/pages/builder.css`, `js/features/three/controls.js`, and this progress file.
+- **Verification:** `node --check` passed for changed JS files; `git diff --check` passed. Headless Chrome smoke check dragged a battery into the build 3D workspace and confirmed component count/selection/delete state updated. Existing 3D rotation direction fix was previously verified.
+- **Remaining work:** Wire terminals/connections, 3D↔2D sync, two-way 2D editing, general simulation, save/load build state, and full toolbar behavior.
+
+### [2026-11-30] - Stage 4 build mode wiring start
+
+- **Request:** Continue.
+- **Work completed:** Added shared build-model wire actions (`addBuildWire`, `removeBuildWire`) and 3D wiring interactions. In Build Interact mode, dragging from one terminal to another creates a wire, clicking a wire removes it, and wires rebuild when components move/delete. Wire count is shown in the workspace header.
+- **Files changed:** `js/core/buildModel.js`, `js/features/builder/scene.js`, and this progress file.
+- **Verification:** `node --check` passed for changed JS files; `git diff --check` passed. Headless Chrome smoke check placed two components in build mode (component count 2, wire count 0) with no runtime exceptions. Interactive terminal-to-terminal wiring still needs manual browser verification.
+- **Remaining work:** Visual wire handles/hit polish, 3D↔2D sync, two-way 2D editing, simulation, save/load, and full toolbar behavior.
+
+### [2026-11-30] - Stage 5 build mode 3D↔2D sync start
+
+- **Request:** Continue.
+- **Work completed:** Added automatic 2D schematic rendering from the shared build model. The 2D view now shows placed components, terminals, and wires; selecting components works in 2D; Interact mode supports minimum two-way edits by connecting terminals and removing wires in 2D, updating the same shared model used by 3D. Existing toolbar delete/rotate operate on shared model selection.
+- **Files changed:** `js/features/builder/schematic2D.js`, `js/features/builder/index.js`, `index.html`, `css/pages/builder.css`, and this progress file.
+- **Verification:** `node --check` passed for changed JS files; `git diff --check` passed. Headless smoke automation was flaky on menu navigation and was cleaned up; manual browser verification still needed for 2D terminal connect/delete UX and 3D↔2D parity.
+- **Remaining work:** 2D layout polish/drag, full two-way component placement/move parity if needed, general build simulation, save/load, and full toolbar behavior.
+
+### [2026-11-30] - Stage 6 build simulation/save-load start
+
+- **Request:** Continue.
+- **Work completed:** Added basic build-mode simulation and local save/load. Simulate checks source/load presence, short circuit, and simple lamp connectivity across wires/switch states; Save stores build state in localStorage; loading build mode can restore saved state. While sim is running, switch/breaker/3-way components can be toggled from 3D or 2D.
+- **Files changed:** `js/core/buildModel.js`, `js/features/builder/index.js`, `js/features/builder/scene.js`, `js/features/builder/schematic2D.js`, `js/main.js`, and this progress file.
+- **Verification:** `node --check` passed for changed JS files; `git diff --check` passed. No browser smoke run for this stage; manual verification needed for simulate/save/load/toggle behavior.
+- **Remaining work:** More robust general circuit simulation (parallel/3-way/house realism), 2D layout polish/drag, save/load per-activity UI, and full toolbar/UX polish.
+
+### [2026-11-30] - Stage 6 simulation hardening
+
+- **Request:** Continue.
+- **Work completed:** Improved build simulation to detect shorts with a no-load connectivity pass and evaluate lamp lit state with a load-aware pass. Lamps now expose `state.lit`, and 2D/3D visuals reflect lit lamps while simulation is running.
+- **Files changed:** `js/core/buildModel.js`, `js/features/builder/schematic2D.js`, `js/features/builder/scene.js`, `css/pages/builder.css`, and this progress file.
+- **Verification:** `node --check` passed for changed JS files; `git diff --check` passed. Manual browser verification still needed for short/open/partial/OK cases and visual lamp feedback.
+- **Remaining work:** Full electrical realism for all activity types, 2D layout/drag polish, per-activity save UX, and toolbar/UX polish.
+
+### [2026-11-30] - Stage 2 build mode foundation
+
+- **Request:** Start the activity-based 3D circuit construction upgrade (build-mode-first, minimum 2D two-way later), beginning with Stage 2.
+- **Work completed:** Added a build-mode shell with its own shared model/state (`js/core/buildModel.js`), builder UI/controller (`js/features/builder/*`), menu entry, activity selector, activity-based component toolbox, empty 3D/2D workspace placeholders, properties panel, and toolbar buttons with safe disabled/placeholder behavior. Existing guided simulator flow remains unchanged.
+- **Files changed:** `index.html`, `js/main.js`, `js/features/navigation.js`, `js/core/buildModel.js`, `js/features/builder/index.js`, `js/features/builder/ui.js`, `css/pages/builder.css`, `css/pages/menu.css`, and this progress file.
+- **Verification:** `node --check` passed for changed JS files; `git diff --check` passed. Headless Chrome smoke check confirmed Build mode opens from menu, shows activity goal, lists only activity materials (Series: battery, switch, 2 lamps), and returning to guided simulator still works. No runtime exceptions observed.
+- **Remaining work:** Stage 3+ - draggable 3D component placement, terminals/wiring, shared editable model actions/history, 3D-2D sync, simulation, and full toolbar behavior.
+
+### [2026-11-30] - Add 3D View/Interact mode
+
+- **Request:** Add a View/Interact mode so users can look around 3D models without accidentally dragging wires.
+- **Work completed:** Added a View/Interact toggle in 3D controls. 3D now defaults to View mode: canvas drag rotates only, while pinch/scroll/buttons still zoom. Interact mode restores terminal connect, wire remove, and switch toggle. Keyboard edit controls are hidden and blocked in View mode.
+- **Files changed:** `index.html`, `js/features/three/state.js`, `js/features/three/index.js`, `js/features/three/controls.js`, `js/features/three/keyboard.js`, `css/pages/simulator.css`, and this progress file.
+- **Verification:** `node --check` passed for changed JS files and `git diff --check` passed. A headless Chrome 390px check confirmed default View mode, hidden keyboard controls, rotation in View mode, blocked terminal edit message, and Interact mode restoring edit controls. Physical touch/browser testing remains needed.
+- **Remaining work:** Test View/Interact on real mobile devices and in Safari/Firefox.
+
 ### [2026-11-30] - Fix mobile swipe rotation in the 3D view
 
 - **Request:** Make one-finger mobile swipes rotate the 3D view in the same direction as the swipe: down goes down, up goes up, left goes left, and right goes right.
 - **Work completed:** Camera drags now reuse `rotate3DView()`, matching the existing rotate buttons. Horizontal drag direction was reversed; vertical behavior was kept. Pinch zoom, terminal/wire/switch drags, zoom buttons, and reset were left unchanged.
 - **Files changed:** `js/features/three/controls.js` and this progress file.
-- **Verification:** `node --check js/features/three/controls.js` and `git diff --check` passed. A headless Chrome check at 390px with simulated touch pointer events confirmed swipes of 50px changed theta by ±0.4 and phi by ±0.3 in the expected directions, with no runtime exceptions. Physical touch devices and other browsers remain untested.
+- **Verification:** `node --check js/features/three/controls.js` and `git diff --check` passed. A headless Chrome check at 390px with simulated touch pointer events confirmed swipes of 50px changed theta by Â±0.4 and phi by Â±0.3 in the expected directions, with no runtime exceptions. Physical touch devices and other browsers remain untested.
 - **Remaining work:** Test the gesture on a real phone/tablet and in Safari/Firefox.
 
 ### [2026-11-29] - Add mobile pinch zoom to the 3D view
@@ -63,7 +260,7 @@ Use these status labels consistently:
 - **Request:** Let mobile users pinch to zoom in and out in the 3D circuit view.
 - **Work completed:** Two fingers on the 3D canvas now reuse the existing camera zoom limits, with fingers moving apart zooming closer and fingers moving together zooming farther. Starting a pinch cancels any active one-finger drag or wire preview, so the gesture does not rotate the camera, create a wire, remove a wire, or toggle a switch. The 3D help text and canvas description now mention pinch zoom.
 - **Files changed:** `js/features/three/controls.js`, `js/features/three/index.js`, `index.html`, and this progress file.
-- **Verification:** `node --check` passed for all JavaScript files and `git diff --check` passed. A headless Edge CDP check with 390px touch emulation confirmed `touch-action: none` on the canvas, camera radius `690 → 440` on zoom in, `440 → 880` on zoom out, unchanged camera angles during pinch, retained one-finger rotation, and no runtime exceptions.
+- **Verification:** `node --check` passed for all JavaScript files and `git diff --check` passed. A headless Edge CDP check with 390px touch emulation confirmed `touch-action: none` on the canvas, camera radius `690 â†’ 440` on zoom in, `440 â†’ 880` on zoom out, unchanged camera angles during pinch, retained one-finger rotation, and no runtime exceptions.
 - **Remaining work:** Test the gesture on real phones/tablets and in Safari/Firefox.
 
 ### [2026-11-29] - Remove push button, fault finding, and sandbox modes
@@ -85,7 +282,7 @@ Use these status labels consistently:
 ### [2026-11-28] - Unify activity chooser page width with landing and simulator pages
 
 - **Request:** Make the "Choose an activity" page use the same page width and layout scale as the landing and activity pages so moving between the three pages feels consistent.
-- **Work completed:** Removed page-specific width/max-width/padding rules on the activity menu so it uses the shared `.container` (max-width 1440px, `--page-pad-x` side padding), `.page-header` (full-width bottom divider, 76px height), and `.page-main` (32px top / 48px bottom padding), matching the activity page. The `‹ Home` button matches the `‹ Activities` button in size, border, radius, and position; the header divider runs edge to edge; the heading, resume button, cards grid, and "Explore 4 more activities" bar align to the container edges; the 3-column card grid stretches full width with the same 12px gap. Responsive behavior matches the activity page: 3 columns desktop, 2 tablet, 1 mobile, same horizontal padding at each breakpoint. Cleaned up redundant mobile overrides (duplicate `#menu main` padding, menu-specific header padding override).
+- **Work completed:** Removed page-specific width/max-width/padding rules on the activity menu so it uses the shared `.container` (max-width 1440px, `--page-pad-x` side padding), `.page-header` (full-width bottom divider, 76px height), and `.page-main` (32px top / 48px bottom padding), matching the activity page. The `â€¹ Home` button matches the `â€¹ Activities` button in size, border, radius, and position; the header divider runs edge to edge; the heading, resume button, cards grid, and "Explore 4 more activities" bar align to the container edges; the 3-column card grid stretches full width with the same 12px gap. Responsive behavior matches the activity page: 3 columns desktop, 2 tablet, 1 mobile, same horizontal padding at each breakpoint. Cleaned up redundant mobile overrides (duplicate `#menu main` padding, menu-specific header padding override).
 - **Files changed:** index.html, script.js, style.css, PROJECT_PROGRESS.md
 - **Verification:** `node --check script.js` passed; CSS brace balance checked (445 open / 445 close); the menu page now uses the same container width, header, and spacing as the activity page on all pages.
 - **Remaining work:** Browser-check the menu page at 320px/768px/1440px in additional browsers.
@@ -95,10 +292,10 @@ Add the latest completed task first. For each task, include:
 
 ### [2026-11-28] - Unify activity chooser card styles
 
-- **Request:** Make activity cards `04`–`07` under "Explore 4 more activities" match cards `01`–`03` under "Guided activities" using shared CSS rather than separate overrides.
+- **Request:** Make activity cards `04`â€“`07` under "Explore 4 more activities" match cards `01`â€“`03` under "Guided activities" using shared CSS rather than separate overrides.
 - **Work completed:** Added a shared `.activity-grid` class to `#list` and `#moreList` in `index.html`, removed legacy `#list`-only button rules and duplicated `#list`/`#moreList` selectors in `style.css`, and explicitly included `border: 1px solid #1a304a`, `height: 100%`, and `cursor: pointer` on `#menu .activity-grid button`. Kept only `counter-reset: activity 3` and `margin-top: 12px` on `#menu #moreList`.
 - **Files changed:** `index.html`, `style.css`, `PROJECT_PROGRESS.md`.
-- **Verification:** `node --check script.js`, `git diff --check`, and CSS brace balance passed. Verified in headless Edge at `1440px`, `768px`, `390px`, and `320px`: computed styles for cards `04`–`07` matched cards `01`–`03` with zero differences, all seven desktop cards measured `349.3px × 142px` in the 3-column grid, both heading-to-grid gaps measured `12px`, clicking card `04` opened Three-way switch wiring, and no horizontal overflow or runtime errors occurred.
+- **Verification:** `node --check script.js`, `git diff --check`, and CSS brace balance passed. Verified in headless Edge at `1440px`, `768px`, `390px`, and `320px`: computed styles for cards `04`â€“`07` matched cards `01`â€“`03` with zero differences, all seven desktop cards measured `349.3px Ã— 142px` in the 3-column grid, both heading-to-grid gaps measured `12px`, clicking card `04` opened Three-way switch wiring, and no horizontal overflow or runtime errors occurred.
 - **Remaining work:** Test in other browsers and complete broader activity progression flows.
 
 ### [2026-11-28] - Audit and repair website screens
@@ -112,7 +309,7 @@ Add the latest completed task first. For each task, include:
 ### [2026-11-28] - Refine activity grouping and 3D keyboard controls
 
 - **Request:** Continue the review follow-ups for an overloaded activity chooser and the simulator's mobile controls and 3D keyboard accessibility.
-- **Work completed:** Kept three activities in the primary group and the remaining four behind a disclosure. Moved sandbox and tutorial actions into a separate “More ways to learn” disclosure, and made completed activities visibly and accessibly labeled. Kept 3D camera controls below the board with 44px targets and added keyboard camera rotation, wire removal, Escape cancellation, and held-button keyboard operation; keyboard control groups retain their focus when wires update.
+- **Work completed:** Kept three activities in the primary group and the remaining four behind a disclosure. Moved sandbox and tutorial actions into a separate â€œMore ways to learnâ€ disclosure, and made completed activities visibly and accessibly labeled. Kept 3D camera controls below the board with 44px targets and added keyboard camera rotation, wire removal, Escape cancellation, and held-button keyboard operation; keyboard control groups retain their focus when wires update.
 - **Files changed:** `index.html`, `script.js`, `style.css`, `PROJECT_PROGRESS.md`.
 - **Verification:** `node --check script.js` and `git diff --check` passed. Not browser-tested in this task.
 - **Remaining work:** Browser-check the chooser and 3D keyboard/mobile controls, including wire connect/remove, switch operation, focus behavior, and layout at narrow widths.
@@ -191,7 +388,7 @@ Add the latest completed task first. For each task, include:
 
 ### [2026-11-27] - Center the start-learning button in the navbar
 
-- **Request:** Align the “Start learning” button vertically in the navbar.
+- **Request:** Align the â€œStart learningâ€ button vertically in the navbar.
 - **Work completed:** Removed the legacy top margin from the navbar button and explicitly centered it in the header grid row.
 - **Files changed:** `style.css`, `PROJECT_PROGRESS.md`.
 - **Verification:** `git diff --check` passed; not browser-tested.
@@ -208,7 +405,7 @@ Add the latest completed task first. For each task, include:
 ### [2026-11-27] - Keep hero headline phrases on one line
 
 - **Request:** Improve the landing page layout so each hero headline phrase fits on one line and uses the available space.
-- **Work completed:** Rebalanced the desktop hero columns and adjusted the desktop headline size to keep “Build circuits.” and “Understand wiring.” together on their own lines; mobile and tablet wrapping remains unchanged. Expanded the desktop hero image area toward the right edge to reduce unused space.
+- **Work completed:** Rebalanced the desktop hero columns and adjusted the desktop headline size to keep â€œBuild circuits.â€ and â€œUnderstand wiring.â€ together on their own lines; mobile and tablet wrapping remains unchanged. Expanded the desktop hero image area toward the right edge to reduce unused space.
 - **Files changed:** `style.css`, `PROJECT_PROGRESS.md`.
 - **Verification:** The local page returned HTTP 200 and `git diff --check` passed for the headline layout. Visual browser inspection could not be completed because the browser inspection service failed to initialize.
 - **Remaining work:** Confirm the headline and expanded image balance at the reference desktop width in a browser.
@@ -250,7 +447,7 @@ Add the latest completed task first. For each task, include:
 - **Request:** Use the provided high-resolution circuit board image as the landing-page simulator preview.
 - **Work completed:** Copied the image into the project assets folder and replaced the inline hero drawing with an accessible, high-priority image element. The simulator and its JavaScript were not changed.
 - **Files changed:** `index.html`, `assets/circuitsim-hero.png`, `PROJECT_PROGRESS.md`.
-- **Verification:** Confirmed the source asset exists, is 1643 × 957 pixels, and the hero markup points to the copied file. Not browser-tested.
+- **Verification:** Confirmed the source asset exists, is 1643 Ã— 957 pixels, and the hero markup points to the copied file. Not browser-tested.
 - **Remaining work:** Visually check the hero image on desktop and mobile.
 
 ### [2026-11-27] - Apply dark-mode landing page design
@@ -264,7 +461,7 @@ Add the latest completed task first. For each task, include:
 ### [2026-11-27] - Create initial Three.js 3D prototype
 
 - **Request:** Make circuit models fully 3D using Three.js with simple colored shapes, starting as a parallel view alongside the existing SVG renderer.
-- **Work completed:** Added Three.js CDN (v0.160.0) to `index.html` with canvas inside `#stage` (same container as SVG). Added `init3D()`, `animate3D()`, `createComponent3D()`, `createWire3D()`, `clear3D()`, `render3D()`, and `toggle3DView()` functions to `script.js`. Components render as rounded BoxGeometry with cyan edge rims, SphereGeometry terminals, and lamps have glowing bulb spheres with halo when on. Wires render as curved CatmullRomCurve3 lines that glow yellow when circuit is on. Three-point lighting setup (cyan key, warm fill, white rim) for pleasing shading. Camera at angled position for depth perception. Color palette matches hero section (cyan #00e5ff, navy #17365a, dark card #0b1729, yellow glow #ffbe32). Added "3D View ↗" toggle button in the app header. 3D view updates automatically on circuit changes via `update()`. Canvas and SVG both positioned absolutely inside `#stage`; toggle swaps z-index to show/hide each. Camera and renderer sized to `#stage` dimensions.
+- **Work completed:** Added Three.js CDN (v0.160.0) to `index.html` with canvas inside `#stage` (same container as SVG). Added `init3D()`, `animate3D()`, `createComponent3D()`, `createWire3D()`, `clear3D()`, `render3D()`, and `toggle3DView()` functions to `script.js`. Components render as rounded BoxGeometry with cyan edge rims, SphereGeometry terminals, and lamps have glowing bulb spheres with halo when on. Wires render as curved CatmullRomCurve3 lines that glow yellow when circuit is on. Three-point lighting setup (cyan key, warm fill, white rim) for pleasing shading. Camera at angled position for depth perception. Color palette matches hero section (cyan #00e5ff, navy #17365a, dark card #0b1729, yellow glow #ffbe32). Added "3D View â†—" toggle button in the app header. 3D view updates automatically on circuit changes via `update()`. Canvas and SVG both positioned absolutely inside `#stage`; toggle swaps z-index to show/hide each. Camera and renderer sized to `#stage` dimensions.
 - **Files changed:** `index.html`, `script.js`, `PROJECT_PROGRESS.md`.
 - **Verification:** The initial prototype loaded and the toggle changed the visible view, but it was not tested with live circuit interaction. It was superseded by the synchronized implementation recorded at the top of Recent Work.
 - **Remaining work:** None for the prototype.
@@ -360,17 +557,17 @@ project-root/
 The checklist below is retained as historical test guidance; CSS and JavaScript paths now refer to the modular files listed in **Project Structure**.
 
 ### Completed Verification (via code review):
-- ✅ HTML structure is valid and semantic
-- ✅ All IDs are unique (51 `id=` occurrences verified)
-- ✅ In-page anchor targets (`#home`, `#howItWorks`, `#about`) exist and are unique
-- ✅ No `console.error` calls in the codebase
-- ✅ No TODO/FIXME markers left unaddressed
-- ✅ JavaScript syntax is valid (no obvious errors)
-- ✅ CSS includes light/dark mode with `prefers-color-scheme: dark` media query
-- ✅ CSS includes responsive breakpoints at multiple widths (40rem, 52rem, 700px, 900px)
-- ✅ Hero image (`assets/circuitsim-hero.png`) is 1643×957px and uses `fetchpriority="high"`
-- ✅ Accessible alt text provided for hero image
-- ✅ All navigation links have appropriate `href` or `type="button"` attributes
+- âœ… HTML structure is valid and semantic
+- âœ… All IDs are unique (51 `id=` occurrences verified)
+- âœ… In-page anchor targets (`#home`, `#howItWorks`, `#about`) exist and are unique
+- âœ… No `console.error` calls in the codebase
+- âœ… No TODO/FIXME markers left unaddressed
+- âœ… JavaScript syntax is valid (no obvious errors)
+- âœ… CSS includes light/dark mode with `prefers-color-scheme: dark` media query
+- âœ… CSS includes responsive breakpoints at multiple widths (40rem, 52rem, 700px, 900px)
+- âœ… Hero image (`assets/circuitsim-hero.png`) is 1643Ã—957px and uses `fetchpriority="high"`
+- âœ… Accessible alt text provided for hero image
+- âœ… All navigation links have appropriate `href` or `type="button"` attributes
 
 ### Manual Browser Testing Required:
 1. **Open `index.html` in a browser** (or the live site at `https://kennethgaytano.github.io/CircuitSim/`)
@@ -409,11 +606,13 @@ The checklist below is retained as historical test guidance; CSS and JavaScript 
 **Change Log**:
 | Date | Summary |
 |---|---|
+| 2026-11-30 | Added Stage 2 build-mode foundation (activity toolbox, empty workspace, shared build model shell). |
+| 2026-11-30 | Added 3D View/Interact mode to prevent accidental wire edits while viewing. |
 | 2026-11-30 | Fixed one-finger mobile swipe rotation direction in the 3D view. |
 | 2026-11-29 | Added two-finger pinch zoom to the 3D circuit view. |
 | 2026-11-29 | Removed push-button, fault-finding, and sandbox activity modes with their UI text, logic, icons, and styles. |
 | 2026-11-29 | Reorganized CSS and JavaScript into modular files, moved assets, updated entry links, and removed superseded files. |
-| 2026-11-28 | Unified activity chooser card styles across Guided activities (01–03) and Explore 4 more activities (04–07). |
+| 2026-11-28 | Unified activity chooser card styles across Guided activities (01â€“03) and Explore 4 more activities (04â€“07). |
 | 2026-11-28 | Audited all website screens, fixed JavaScript startup, improved mobile targets and simulator labels, and added a branded favicon. |
 | 2026-11-28 | Grouped activity choices and added keyboard operation for 3D camera, wires, and circuit controls. |
 | 2026-11-27 | Replaced the inline landing-page circuit illustration with the supplied PNG asset. |
@@ -444,16 +643,18 @@ Do not turn suggestions into decisions unless the user approves them.
 
 | Date | Summary |
 |---|---|
+| 2026-11-30 | Added Stage 2 build-mode foundation (activity toolbox, empty workspace, shared build model shell). |
+| 2026-11-30 | Added 3D View/Interact mode to prevent accidental wire edits while viewing. |
 | 2026-11-30 | Fixed one-finger mobile swipe rotation direction in the 3D view. |
 | 2026-11-29 | Added two-finger pinch zoom to the 3D circuit view. |
 | 2026-11-29 | Removed push-button, fault-finding, and sandbox activity modes with their UI text, logic, icons, and styles. |
 | 2026-11-29 | Reorganized CSS and JavaScript into modular files, moved assets, updated entry links, and removed superseded files. |
-| 2026-11-28 | Unified activity chooser card styles across Guided activities (01–03) and Explore 4 more activities (04–07). |
+| 2026-11-28 | Unified activity chooser card styles across Guided activities (01â€“03) and Explore 4 more activities (04â€“07). |
 | 2026-11-28 | Audited all website screens, fixed JavaScript startup, improved mobile targets and simulator labels, and added a branded favicon. |
 | 2026-11-28 | Grouped activity choices and added keyboard operation for 3D camera, wires, and circuit controls. |
 | 2026-11-27 | Replaced the inline landing-page circuit illustration with the supplied PNG asset. |
 | 2026-11-27 | Reworked the landing page palette and learning section to follow the dark-mode design reference. |
-| 2026-11-27 | Redesigned CircuitSim’s landing page to follow the supplied visual reference. |
+| 2026-11-27 | Redesigned CircuitSimâ€™s landing page to follow the supplied visual reference. |
 | Not yet documented | Progress tracking file created. |
 
 ## UI Layout Audit (2026-11-28)
@@ -472,13 +673,13 @@ Do not turn suggestions into decisions unless the user approves them.
 
 ## Activity Chooser Update (2026-11-28)
 
-- Added a clear “Guided activities” heading above the three starter choices.
+- Added a clear â€œGuided activitiesâ€ heading above the three starter choices.
 - Constrained activity card content to its card width and enabled long text to wrap safely.
 - Verified unique HTML IDs, balanced CSS braces, JavaScript syntax, and whitespace checks.
 
 ## Activity Chooser Rendering Fix (2026-11-28)
 
-- Fixed the expanded “Explore more activities” list: it now uses the same responsive grid, reset list styling, and card typography as the starter activities.
+- Fixed the expanded â€œExplore more activitiesâ€ list: it now uses the same responsive grid, reset list styling, and card typography as the starter activities.
 - Explicitly set card text color, alignment, and inherited font; descriptions now begin on their own line in muted text.
 - Validated CSS brace balance and `git diff --check`.
 ## Hero Section Layout Fix
@@ -486,7 +687,7 @@ Do not turn suggestions into decisions unless the user approves them.
 ### [2026-11-28] - Fix hero column layout, spacing, and stat-row wrapping
 
 - **Request:** Fix the cramped hero copy column on narrow widths: stat labels wrapped into short lines, the stats row broke badly, elements felt stuck together, and the heading could overflow the column.
-- **Work completed:** Reworked only the landing-page hero layout, spacing, and text wrapping in style.css. Left-aligned the badge, heading, description, button, and stats row to the same edge; set the heading to clamp(2.2rem, 5vw, 2.4rem) with line-height: 1.12; limited the description to max-width: 40ch at line-height: 1.5; added consistent spacing (badge→heading 20px, heading→description 20px, description→button 30px, button→stats 36px); made the stats row a wrapping flex row with equal-height vertically centered items, a consistent icon↔text gap, consistent divider padding, and white-space: nowrap on label spans so "Free-Build" never splits; added a mobile stacked layout for the stats row with dividers hidden. No text content, colors, icons, button behavior, or 3D image were changed.
+- **Work completed:** Reworked only the landing-page hero layout, spacing, and text wrapping in style.css. Left-aligned the badge, heading, description, button, and stats row to the same edge; set the heading to clamp(2.2rem, 5vw, 2.4rem) with line-height: 1.12; limited the description to max-width: 40ch at line-height: 1.5; added consistent spacing (badgeâ†’heading 20px, headingâ†’description 20px, descriptionâ†’button 30px, buttonâ†’stats 36px); made the stats row a wrapping flex row with equal-height vertically centered items, a consistent iconâ†”text gap, consistent divider padding, and white-space: nowrap on label spans so "Free-Build" never splits; added a mobile stacked layout for the stats row with dividers hidden. No text content, colors, icons, button behavior, or 3D image were changed.
 - **Files changed:** style.css, PROJECT_PROGRESS.md.
 - **Verification:**
 ode --check script.js passed; CSS edits confirmed in place. Not yet browser-tested.
@@ -555,3 +756,81 @@ ode --check script.js passed; CSS edits confirmed in place. Not yet browser-test
 - Fixed completion checkmarks appearing as literal `&#10003;` text in the activity chooser and simulator activity tabs. CSS pseudo-element content now uses the Unicode escape `\2713`.
 - **Files changed:** `style.css`, `PROJECT_PROGRESS.md`.
 - **Verification:** Confirmed no numeric HTML entities remain in CSS; `git diff --check` passed. Not browser-tested.
+
+## Build Mode Per-Activity Save/Load (2026-11-30)
+
+- **Request:** Continue with build-mode improvements.
+- **Work completed:** Build saves are now stored per activity in localStorage (`circuitsim-build-v1`, version 2) with migration from the old single-save format. Menu “Open build mode” and `#builder` restore the saved build for the selected/current activity. Save button shows saved state.
+- **Files changed:** `js/core/buildModel.js`, `js/features/builder/ui.js`, `js/features/builder/index.js`, `js/features/navigation.js`, `PROJECT_PROGRESS.md`.
+- **Verification:** `node --check` passed on changed JS files; `git diff --check` passed. Manual browser verification still needed for save/load across activities and old-save migration.
+- **Remaining work:** Full electrical realism per activity, 2D layout/drag polish, save clear/load UI, toolbar/UX polish.
+
+## Build Simulation Realism Pass (2026-11-30)
+
+- **Request:** Continue, prioritize simulation realism.
+- **Work completed:** Build simulation now flags bypassed lamps (lamp terminals shorted by wires/switch path with no load) and avoids marking them lit. Added `lamp.state.bypassed`; status reports bypass/short/open/partial/ok.
+- **Files changed:** `js/core/buildModel.js`, `PROJECT_PROGRESS.md`.
+- **Verification:** `node --check js/core/buildModel.js` passed; `git diff --check` passed. Manual browser verification still needed for series/parallel/3-way/house-style builds and bypass cases.
+- **Remaining work:** Deeper per-activity electrical rules/validation, 2D layout/drag polish, save clear/load UI, toolbar/UX polish.
+
+## Build Save Clear UX (2026-11-30)
+
+- **Request:** Continue.
+- **Work completed:** Added per-activity “Clear Save” in build toolbar. Clearing removes only the current activity’s saved slot; Save button/disabled state reflects saved presence.
+- **Files changed:** `index.html`, `js/core/buildModel.js`, `js/features/builder/index.js`, `js/features/builder/ui.js`, `PROJECT_PROGRESS.md`.
+- **Verification:** `node --check` passed on changed JS files; `git diff --check` passed. Manual browser verification still needed.
+- **Remaining work:** Deeper per-activity electrical rules/validation, 2D layout/drag polish, toolbar/UX polish.
+
+## Build Interaction/Status Polish (2026-11-30)
+
+- **Request:** Continue.
+- **Work completed:** Build status now includes saved-build availability. Switch/breaker/3-way toggles work in Interact mode from 3D/2D without requiring simulation to be running; Simulate still reports circuit state.
+- **Files changed:** `js/features/builder/ui.js`, `js/features/builder/scene.js`, `js/features/builder/schematic2D.js`, `PROJECT_PROGRESS.md`.
+- **Verification:** `node --check` passed on changed JS files; `git diff --check` passed. Manual browser verification still needed.
+- **Remaining work:** Deeper per-activity electrical rules/validation, 2D layout/drag polish, toolbar/UX polish.
+
+## Build Mode Completion Pass (2026-11-30)
+
+- **Request:** Finish it all.
+- **Work completed:** Added 2D schematic drag positioning (`x2d/y2d`) with shared-model updates, improved simulation bypass/load-path checks, added component state in properties, and kept per-activity save/load/clear UX. 3D/2D remain synced through shared build model; 2D supports select, drag, connect, wire remove, and control toggles in Interact mode.
+- **Files changed:** `js/core/buildModel.js`, `js/features/builder/schematic2D.js`, `js/features/builder/ui.js`, `js/features/builder/scene.js`, `css/pages/builder.css`, `PROJECT_PROGRESS.md`.
+- **Verification:** `node --check` passed for changed JS files; `git diff --check` passed. Manual browser verification still needed for full 3D↔2D parity and simulation edge cases.
+- **Remaining work:** Optional deeper per-activity validation rules and visual polish based on manual QA.
+
+## Build Mode Final Hardening (2026-11-30)
+
+- **Request:** Finish what’s left.
+- **Work completed:** Added missing-component validation before simulation, clearer OK simulation message, and builder keyboard shortcuts (Delete/Backspace remove selected, R rotate) while builder is visible.
+- **Files changed:** `js/core/buildModel.js`, `js/features/builder/index.js`, `PROJECT_PROGRESS.md`.
+- **Verification:** `node --check` passed for changed JS files; `git diff --check` passed. Manual browser QA still recommended.
+- **Remaining work:** None in planned scope; only manual QA/optional polish remains.
+
+## Build Mode Platform/Model/Controls Polish (2026-11-30)
+
+- **Request:** Add drop hover placement preview, component name symbols, match 3D models to activities, and add mouse rotate/zoom in build mode.
+- **Work completed:** Added 3D workbench surface/grid, cyan hover ghost while dragging palette items, emoji symbols in component labels, activity-style 3D component meshes, and build canvas mouse drag rotate + wheel zoom (View mode rotates; Interact rotates when dragging empty space).
+- **Files changed:** `js/features/builder/scene.js`, `js/core/buildModel.js`, `PROJECT_PROGRESS.md`.
+- **Verification:** `node --check` passed for changed JS files; `git diff --check` passed. Manual browser QA recommended.
+- **Remaining work:** Manual QA only.
+
+## Build Reset Confirmation Design (2026-11-30)
+
+- **Request:** Replace the browser reset prompt in build mode with a designed confirmation.
+- **Work completed:** Added an in-app confirmation dialog with Keep building and Reset build actions. Reset only clears the current workspace after confirmation; Escape and clicking outside use the dialog's native cancel behavior.
+- **Files changed:** `index.html`, `css/pages/builder.css`, `js/features/builder/index.js`, `PROJECT_PROGRESS.md`.
+- **Verification:** `node --check js/features/builder/index.js` and `git diff --check` passed. Not browser-tested.
+
+## Build Reset Dialog Visibility Fix (2026-11-30)
+
+- **Request:** Fix build mode reset not working.
+- **Cause:** The reset dialog was nested inside the home screen container, which becomes hidden when build mode opens.
+- **Work completed:** Moved the dialog outside both screen containers so it can display while build mode is active.
+- **Files changed:** `index.html`, `PROJECT_PROGRESS.md`.
+- **Verification:** `node --check js/features/builder/index.js` and `git diff --check` passed. Browser-tested interaction remains unverified.
+
+## Reset Dialog Button Styling (2026-11-30)
+
+- **Request:** Style the reset confirmation buttons based on the supplied screenshot.
+- **Work completed:** Added explicit styles for the dialog buttons, since they sit outside the builder container and do not inherit its toolbar button rules. The cancel action now uses the builder's dark blue surface; the destructive action uses a muted red treatment. Added hover, focus, and reduced-motion handling.
+- **Files changed:** `css/pages/builder.css`, `PROJECT_PROGRESS.md`.
+- **Verification:** CSS changes reviewed; not browser-tested.

@@ -296,6 +296,7 @@
 }
 
 #app .three-controls > span,
+#app .three-mode-buttons,
 #app .three-camera-buttons {
   padding: 6px 9px;
   border: 1px solid rgba(75, 141, 181, 0.45);
@@ -375,15 +376,17 @@
   outline-offset: 2px;
 }
 
+#app .three-mode-buttons,
 #app .three-camera-buttons {
   display: flex;
-  flex-wrap: nowrap;
+  flex-wrap: wrap;
   align-items: center;
   gap: 5px;
   width: fit-content;
   max-width: 100%;
 }
 
+#app .three-mode-buttons button,
 #app .three-camera-buttons button {
   min-width: 44px;
   min-height: 44px;
@@ -397,8 +400,15 @@
   cursor: pointer;
 }
 
+#app .three-mode-buttons button:hover,
+#app .three-mode-buttons button[aria-pressed="true"],
 #app .three-camera-buttons button:hover {
   border-color: var(--cyan);
+}
+
+#app .three-mode-buttons button[aria-pressed="true"] {
+  background: rgba(0, 229, 255, 0.14);
+  color: #f4fdff;
 }
 
 #app .three-camera-buttons #reset3DView {
@@ -528,6 +538,7 @@
     font-size: 0.78rem;
   }
 
+  #app .three-mode-buttons,
   #app .three-camera-buttons {
     align-self: flex-start;
     flex-wrap: wrap;

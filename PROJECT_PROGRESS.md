@@ -1121,3 +1121,10 @@ ode --check script.js passed; CSS edits confirmed in place. Not yet browser-test
 - **Work completed:** Capped the desktop/tablet sidebar height so long activity lists can scroll inside the panel. Added a narrow dark-track scrollbar with a blue thumb and hover state; restored natural page flow on phone widths.
 - **Files changed:** `css/pages/builder.css`, `PROJECT_PROGRESS.md`.
 - **Verification:** Not browser-tested.
+
+### [2026-12-02] - Match the activity panel scrollbar reference
+
+- **Request:** Refine the scrollbar styling to match the supplied screenshot and push it.
+- **Work completed:** Changed the Build Mode activity panel scrollbar to a charcoal track and rounded light-gray thumb, with a slightly lighter hover color.
+- **Files changed:** `css/pages/builder.css`, `PROJECT_PROGRESS.md`.
+- **Verification:** `git diff --check` passed. Browser visual review was not performed.

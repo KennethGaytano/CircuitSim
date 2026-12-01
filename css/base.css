@@ -1,3 +1,26 @@
+html {
+  scrollbar-color: #a3a3a3 #25272c;
+  scrollbar-width: thin;
+}
+
+html::-webkit-scrollbar {
+  width: 12px;
+}
+
+html::-webkit-scrollbar-track {
+  background: #25272c;
+}
+
+html::-webkit-scrollbar-thumb {
+  border: 2px solid #25272c;
+  border-radius: 8px;
+  background: #a3a3a3;
+}
+
+html::-webkit-scrollbar-thumb:hover {
+  background: #c2c2c2;
+}
+
 header {
   padding: 16px 16px 8px;
   max-width: 760px;

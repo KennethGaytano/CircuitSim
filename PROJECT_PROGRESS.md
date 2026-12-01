@@ -1128,3 +1128,10 @@ ode --check script.js passed; CSS edits confirmed in place. Not yet browser-test
 - **Work completed:** Changed the Build Mode activity panel scrollbar to a charcoal track and rounded light-gray thumb, with a slightly lighter hover color.
 - **Files changed:** `css/pages/builder.css`, `PROJECT_PROGRESS.md`.
 - **Verification:** `git diff --check` passed. Browser visual review was not performed.
+
+### [2026-12-02] - Apply the scrollbar design to the page viewport
+
+- **Request:** Correct the scrollbar target after the supplied screenshot clarified it is the full-page scrollbar, then push the design.
+- **Work completed:** Moved the charcoal-track/light-gray-thumb design to the document root scrollbar in `css/base.css`, so the viewport scrollbar receives the styling. Removed the unused sidebar-only scrolling constraint and scrollbar styling.
+- **Files changed:** `css/base.css`, `css/pages/builder.css`, `PROJECT_PROGRESS.md`.
+- **Verification:** `git diff --check` passed. Browser visual review was not performed.

@@ -436,6 +436,34 @@
   padding: 16px;
 }
 
+#builder .builder-layout > .builder-panel:first-child {
+  max-height: calc(100vh - 184px);
+  overflow-y: auto;
+  scrollbar-color: #28617a #091626;
+  scrollbar-width: thin;
+  scrollbar-gutter: stable;
+}
+
+#builder .builder-layout > .builder-panel:first-child::-webkit-scrollbar {
+  width: 9px;
+}
+
+#builder .builder-layout > .builder-panel:first-child::-webkit-scrollbar-track {
+  margin-block: 8px;
+  border-radius: 8px;
+  background: #091626;
+}
+
+#builder .builder-layout > .builder-panel:first-child::-webkit-scrollbar-thumb {
+  border: 2px solid #091626;
+  border-radius: 8px;
+  background: #28617a;
+}
+
+#builder .builder-layout > .builder-panel:first-child::-webkit-scrollbar-thumb:hover {
+  background: #39a5c4;
+}
+
 #builder .builder-panel h2,
 #builder .builder-panel h3 {
   margin: 0 0 10px;
@@ -774,6 +802,13 @@
 
   #builder .builder-layout > .builder-panel:last-child {
     grid-column: auto;
+  }
+
+  #builder .builder-layout > .builder-panel:first-child {
+    max-height: none;
+    overflow: visible;
+    scrollbar-width: auto;
+    scrollbar-gutter: auto;
   }
 
   #builder .builder-workspace-head {

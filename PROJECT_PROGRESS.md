@@ -1114,3 +1114,10 @@ ode --check script.js passed; CSS edits confirmed in place. Not yet browser-test
 - **Work completed:** Replaced wide miniature schematic previews in the activity palette with compact, decorative component symbols, keeping each item's readable name and remaining quantity. The existing activity subtitle, goal, ordered steps, and tip remain in their current semantic order and continue to come from the selected activity data.
 - **Files changed:** `js/features/builder/ui.js`, `css/pages/builder.css`, `PROJECT_PROGRESS.md`.
 - **Verification:** `node --check js/features/builder/ui.js` and `git diff --check` passed. Browser visual review was not performed.
+
+### [2026-12-02] - Style the Build Mode activity panel scrollbar
+
+- **Request:** Design the scrollbar for the Build Mode activity components panel and push the change.
+- **Work completed:** Capped the desktop/tablet sidebar height so long activity lists can scroll inside the panel. Added a narrow dark-track scrollbar with a blue thumb and hover state; restored natural page flow on phone widths.
+- **Files changed:** `css/pages/builder.css`, `PROJECT_PROGRESS.md`.
+- **Verification:** Not browser-tested.

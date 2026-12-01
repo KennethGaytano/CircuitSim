@@ -45,8 +45,9 @@
           <button id="trySimulator" class="outline-cta" type="button"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m8 5 12 7-12 7z"/></svg>Try the Simulator</button>
         </div>
         <div class="hero-highlights" aria-label="CircuitSim features">
-          <div><svg class="highlight-icon bolt-icon" viewBox="0 0 32 40" aria-hidden="true"><path d="M19 1 4 22h10l-2 17 16-24H17z"/></svg><span>5 Guided<br>Activities</span></div>
-          <div><svg class="highlight-icon bars-icon" viewBox="0 0 36 36" aria-hidden="true"><path d="M3 32V22h7v10zm12 0V14h7v18zm12 0V4h7v28z"/></svg><span>Instant<br>Feedback</span></div>
+          <div><img class="highlight-icon" src="assets/icons/guided-activities.png" alt="" aria-hidden="true"><span>5 Guided<br>Activities</span></div>
+          <div><img class="highlight-icon" src="assets/icons/instant-feedback.png" alt="" aria-hidden="true"><span>Instant<br>Feedback</span></div>
+          <div><img class="highlight-icon" src="assets/icons/build-mode.png" alt="" aria-hidden="true"><span>Build<br>Mode</span></div>
         </div>
       </div>
       <div class="hero-visual">
@@ -117,7 +118,7 @@
       <details id="how"><summary>Steps and tips</summary>
         <ol id="steps"></ol>
         <p id="tip"></p>
-        <p id="interactionHelp">How to wire: drag from one terminal (circle) to another, or tap one then the other. Tap or drag a wire to remove it. When the circuit is complete, tap the switch or breaker to turn it on. On a keyboard, use Tab and Enter.</p>
+        <p id="interactionHelp">How to wire: drag from one terminal (circle) to a terminal on a different component, or tap one then the other. Tap or drag a wire to remove it. When the circuit is complete, tap the switch or breaker to turn it on. On a keyboard, use Tab and Enter.</p>
         <p>The steps show one way to wire it. The simulator accepts circuits that meet the activity goal. This is a learning model, not a guide for real electrical installations.</p>
       </details>
     </section>
@@ -148,7 +149,7 @@
         </div>
         <details id="threeKeyboardControls" class="three-keyboard-controls">
           <summary>Keyboard controls</summary>
-          <p>Select two terminals to connect them. Choose a Remove wire button to disconnect one. Use a switch button to change its state, and press Escape to cancel a selected terminal.</p>
+          <p>Select terminals on different components to connect them. Choose a Remove wire button to disconnect one. Use a switch button to change its state, and press Escape to cancel a selected terminal.</p>
           <div id="threeTerminalControls" role="group" aria-label="Connect terminals"></div>
           <div id="threeSwitchControls" role="group" aria-label="Operate switches"></div>
           <div id="threeWireControls" role="group" aria-label="Remove connected wires"></div>
@@ -192,7 +193,6 @@
       <button id="buildReset" type="button" class="builder-btn">Reset</button>
       <button id="buildSave" type="button" class="builder-btn">Save</button>
       <button id="buildClearSave" type="button" class="builder-btn">Clear Save</button>
-      <button id="buildSimulate" type="button" class="builder-btn builder-btn-primary">Simulate</button>
       <div class="builder-view-switch" role="group" aria-label="Builder interaction mode">
         <button id="buildModeView" type="button" class="builder-btn" aria-pressed="true">View</button>
         <button id="buildModeInteract" type="button" class="builder-btn" aria-pressed="false">Interact</button>
@@ -228,7 +228,12 @@
           </div>
         </div>
         <div id="buildCanvas2D" class="builder-canvas" hidden>
-          <svg id="build2DSvg" class="build-2d-svg" viewBox="0 0 360 260" aria-label="2D schematic workspace"></svg>
+          <svg id="build2DSvg" class="build-2d-svg" viewBox="0 0 360 260" aria-label="2D schematic workspace. Drag between terminals on different components to connect wires, scroll to zoom, or drag empty space to pan."></svg>
+          <div class="builder-2d-zoom" role="group" aria-label="2D schematic zoom controls" title="Scroll to zoom; drag empty space to pan">
+            <button id="build2DZoomOut" class="builder-btn" type="button" aria-label="Zoom out" title="Zoom out" aria-controls="build2DSvg">−</button>
+            <output id="build2DZoomLevel" aria-live="polite">100%</output>
+            <button id="build2DZoomIn" class="builder-btn" type="button" aria-label="Zoom in" title="Zoom in" aria-controls="build2DSvg">+</button>
+          </div>
           <div id="buildEmpty2D" class="builder-empty-state">
             <p class="builder-empty-title">2D schematic view</p>
             <p>Tap a toolbox component, then tap here to place it, or place it in 3D and the schematic will appear automatically.</p>

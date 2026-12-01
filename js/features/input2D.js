@@ -1,18 +1,37 @@
 import { $, svg } from "../core/dom.js";
-import { addWire, simState } from "../core/state.js";
+import {
+  addWire,
+  isSameComponentConnection,
+  simState,
+} from "../core/state.js";
 import { pos } from "./geometry.js";
 import { renderAll, toggleCircuitSwitch, update } from "./simulator.js";
 
+const SAME_COMPONENT_MESSAGE = "Connect terminals on different components.";
+
 export function pt(e) {
-  const r = svg.getBoundingClientRect(),
-    v = svg.viewBox.baseVal;
-  return {
-    x: ((e.clientX - r.left) * v.width) / r.width,
-    y: ((e.clientY - r.top) * v.height) / r.height,
-  };
+  const point = svg.createSVGPoint();
+  point.x = e.clientX;
+  point.y = e.clientY;
+  const localPoint = point.matrixTransform(svg.getScreenCTM().inverse());
+  return { x: localPoint.x, y: localPoint.y };
 }
 
 export function initInput2D() {
+  svg.addEventListener("pointerover", (e) => {
+    const hit = e.target instanceof Element && e.target.closest(".hit[data-w]");
+    if (!hit) return;
+    const wire = svg.querySelector(`.wire[data-w="${hit.dataset.w}"]`);
+    if (wire) wire.classList.add("hovered");
+  });
+
+  svg.addEventListener("pointerout", (e) => {
+    const hit = e.target instanceof Element && e.target.closest(".hit[data-w]");
+    if (!hit) return;
+    const wire = svg.querySelector(`.wire[data-w="${hit.dataset.w}"]`);
+    if (wire) wire.classList.remove("hovered");
+  });
+
   svg.addEventListener("pointerdown", (e) => {
     const w = e.target.closest(".hit[data-w]");
     if (w) {
@@ -69,16 +88,23 @@ export function initInput2D() {
     const el = document.elementFromPoint(e.clientX, e.clientY),
       t = el && el.closest && el.closest(".term"),
       id = t && svg.contains(t) ? t.dataset.t : null;
+    let sameComponentConnection = false;
     if (id && id !== d.id) {
-      addWire(d.id, id);
+      sameComponentConnection = isSameComponentConnection(d.id, id);
+      if (!sameComponentConnection) addWire(d.id, id);
       simState.sel = null;
     } else if (id === d.id) {
       if (simState.sel && simState.sel !== id) {
-        addWire(simState.sel, id);
+        sameComponentConnection = isSameComponentConnection(simState.sel, id);
+        if (!sameComponentConnection) addWire(simState.sel, id);
         simState.sel = null;
       } else simState.sel = simState.sel === id ? null : id;
     } else simState.sel = null;
     update();
+    if (sameComponentConnection) {
+      $("status").className = "bad";
+      $("status").textContent = SAME_COMPONENT_MESSAGE;
+    }
   });
 
   svg.addEventListener("click", (e) => {
@@ -105,11 +131,19 @@ export function initInput2D() {
     if (e.repeat) return;
     if (el.dataset.t) {
       const id = el.dataset.t;
+      const sameComponentConnection =
+        simState.sel &&
+        simState.sel !== id &&
+        isSameComponentConnection(simState.sel, id);
       if (simState.sel && simState.sel !== id) {
-        addWire(simState.sel, id);
+        if (!sameComponentConnection) addWire(simState.sel, id);
         simState.sel = null;
       } else simState.sel = simState.sel === id ? null : id;
       update();
+      if (sameComponentConnection) {
+        $("status").className = "bad";
+        $("status").textContent = SAME_COMPONENT_MESSAGE;
+      }
     } else el.dispatchEvent(new MouseEvent("click", { bubbles: true }));
   });
 

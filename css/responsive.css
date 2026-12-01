@@ -256,12 +256,6 @@
   .hero-highlights > div:not(:first-child) {
     padding-left: 7px;
   }
-  .highlight-icon {
-    font-size: 1.6rem;
-  }
-  .bolt-icon {
-    font-size: 2rem;
-  }
   .hero-visual {
     margin: 20px 0 0;
   }

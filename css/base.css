@@ -148,6 +148,12 @@ svg {
 .wire.on {
   stroke: var(--glow);
 }
+.wire.hovered,
+.wire:hover {
+  stroke: var(--live);
+  stroke-width: 6;
+  filter: drop-shadow(0 0 3px var(--live));
+}
 .hit {
   fill: none;
   stroke: transparent;
@@ -174,6 +180,10 @@ svg {
 .tl {
   font-size: 10px;
   fill: var(--ink);
+}
+.dot,
+.tl {
+  pointer-events: none;
 }
 .st {
   font-size: 12px;

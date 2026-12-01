@@ -65,6 +65,7 @@
   border-radius: 11px;
   appearance: none;
   color: #f1f8ff;
+  color-scheme: dark;
   background-color: #0a192b;
   background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath d='m4 6 4 4 4-4' fill='none' stroke='%23d7f5ff' stroke-linecap='round' stroke-linejoin='round' stroke-width='1.7'/%3E%3C/svg%3E");
   background-repeat: no-repeat;
@@ -88,8 +89,19 @@
 }
 
 #builder .builder-activity-picker select option {
-  color: #f1f8ff;
-  background: #0a192b;
+  padding: 9px 12px;
+  color: #dcecff;
+  background-color: #0a192b;
+}
+
+#builder .builder-activity-picker select option:hover {
+  color: #ffffff;
+  background-color: #123149;
+}
+
+#builder .builder-activity-picker select option:checked {
+  color: #f4fdff;
+  background-color: #11516b;
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -449,8 +461,25 @@
 }
 
 #builder .builder-palette-item {
+  display: flex;
+  align-items: center;
+  gap: 8px;
   width: 100%;
   text-align: left;
+}
+
+#builder .builder-palette-symbol {
+  display: inline-grid;
+  flex: 0 0 18px;
+  width: 18px;
+  place-items: center;
+  font-size: 0.95rem;
+  line-height: 1;
+  pointer-events: none;
+}
+
+#builder .builder-palette-item span {
+  min-width: 0;
 }
 
 #builder .builder-palette-item[aria-pressed="true"] {
@@ -553,6 +582,18 @@
   pointer-events: none;
 }
 
+#builder #buildCanvas2D {
+  border-color: var(--line);
+  border-radius: 10px;
+  background-color: var(--schematic-bg);
+  background-image: radial-gradient(var(--schematic-grid) 1px, transparent 1px);
+  background-size: var(--schematic-grid-size) var(--schematic-grid-size);
+}
+
+#builder #buildCanvas2D::before {
+  background-image: none;
+}
+
 #builder #build3DCanvas,
 #builder .build-2d-svg {
   position: absolute;
@@ -564,18 +605,51 @@
 }
 
 #builder .build-2d-svg {
-  background: rgba(7, 20, 38, 0.5);
+  background: transparent;
+  cursor: grab;
+  max-width: none;
+}
+
+#builder .build-2d-svg.panning {
+  cursor: grabbing;
+}
+
+#builder .builder-2d-zoom {
+  position: absolute;
+  z-index: 2;
+  top: 12px;
+  right: 12px;
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  padding: 4px;
+  border: 1px solid rgba(0, 229, 255, 0.22);
+  border-radius: 9px;
+  background: rgba(7, 20, 38, 0.92);
+}
+
+#builder .builder-2d-zoom .builder-btn {
+  display: grid;
+  place-items: center;
+  width: 32px;
+  min-width: 32px;
+  min-height: 32px;
+  height: 32px;
+  padding: 0;
+  font-size: 1.15rem;
+  line-height: 1;
+}
+
+#builder .builder-2d-zoom output {
+  min-width: 40px;
+  color: #e9f8ff;
+  font-size: 0.75rem;
+  font-variant-numeric: tabular-nums;
+  text-align: center;
 }
 
 #builder .build-2d-svg.placing {
   cursor: copy;
-}
-
-#builder .build-comp-box {
-  fill: #102b4b;
-  stroke: #4ab7d8;
-  stroke-width: 1.5;
-  cursor: grab;
 }
 
 #builder .build-selection-outline {
@@ -587,27 +661,7 @@
   pointer-events: none;
 }
 
-#builder .build-comp.selected .build-comp-box {
-  cursor: grabbing;
-}
-
-#builder .build-comp-box.lit {
-  fill: #5a4b16;
-  stroke: #ffd166;
-  filter: drop-shadow(0 0 4px rgba(255, 209, 102, 0.8));
-}
-
-#builder .build-comp-box.sw-on {
-  fill: #173d35;
-  stroke: #4cd2a4;
-}
-
-#builder .build-comp-box.sw-off {
-  fill: #3a2a17;
-  stroke: #ff9d24;
-}
-
-#builder .build-comp-box.toggled {
+#builder .build-comp .box.toggled {
   transform-box: fill-box;
   transform-origin: center;
   animation: build-switch-toggle 260ms ease-out;
@@ -619,65 +673,25 @@
   100% { transform: scaleX(1); }
 }
 
-#builder .build-comp.selected .build-comp-box {
-  stroke: #00e5ff;
-  stroke-width: 3;
-  filter: drop-shadow(0 0 5px rgba(0, 229, 255, 0.85));
-}
-
-#builder .build-comp-label,
-#builder .build-terminal-label {
-  fill: #e9f8ff;
-  font-size: 10px;
-  font-family: inherit;
-  pointer-events: none;
-}
-
-#builder .build-comp.dragging .build-comp-label,
-#builder .build-terminal-label.dragging-label {
-  opacity: 0;
-}
-
-#builder .build-label-layer {
-  pointer-events: none;
-}
-
-#builder .build-terminal-label {
-  paint-order: stroke fill;
-  stroke: #071426;
-  stroke-width: 3px;
-  stroke-linejoin: round;
-  font-weight: 700;
-}
-
 #builder .build-terminal-hit {
   fill: transparent;
   cursor: pointer;
 }
 
-#builder .build-terminal {
-  fill: #ffd166;
-  stroke: #0b1729;
-  stroke-width: 1;
-  pointer-events: none;
-}
-
-#builder .build-terminal.active {
-  fill: #00e5ff;
-  stroke: #ffffff;
-  stroke-width: 1.5;
-}
-
 #builder .build-wire {
-  fill: none;
-  stroke: #6ddcff;
-  stroke-width: 3;
-  stroke-linecap: round;
   cursor: pointer;
+  vector-effect: non-scaling-stroke;
 }
 
 #builder .build-wire:hover {
-  stroke: #ff8f8f;
+  stroke: var(--live);
+}
+
+#builder .build-wire-preview {
+  stroke-dasharray: 6 5;
+  opacity: 0.75;
+  pointer-events: none;
+  vector-effect: non-scaling-stroke;
 }
 
 #builder .builder-empty-state {

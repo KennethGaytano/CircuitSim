@@ -1,13 +1,13 @@
 import { ACTS } from "../config/activities.js";
 
 const TYPE_LABELS = {
-  bat: "🔋 Battery 9V",
-  src: "⚡ Power source",
-  sw: "🔘 Switch",
-  sw3: "🔀 Three-way switch",
-  lamp: "💡 Lamp",
-  brk: "🛡️ Breaker",
-  out: "🔌 Outlet",
+  bat: "Battery 9V",
+  src: "Power source",
+  sw: "Switch",
+  sw3: "Three-way switch",
+  lamp: "Lamp",
+  brk: "Breaker",
+  out: "Outlet",
 };
 
 const TERMINAL_COLORS = {
@@ -58,14 +58,18 @@ export function getBuildPalette(activityIndex) {
 }
 
 const BUILD_SAVE_KEY = "circuitsim-build-v1";
-const BUILD_SAVE_VERSION = 3;
+const BUILD_SAVE_VERSION = 4;
 
 function readBuildSave() {
   try {
     const data = JSON.parse(localStorage.getItem(BUILD_SAVE_KEY) || "null");
     if (!data) return { version: BUILD_SAVE_VERSION, builds: {} };
     if (data.version === BUILD_SAVE_VERSION && data.builds && typeof data.builds === "object") return data;
-    if (data.version === 2 && data.builds && typeof data.builds === "object") {
+    if (
+      (data.version === 2 || data.version === 3) &&
+      data.builds &&
+      typeof data.builds === "object"
+    ) {
       return {
         version: BUILD_SAVE_VERSION,
         builds: Object.fromEntries(
@@ -133,12 +137,13 @@ export function buildComponentTemplate(type) {
   return {
     type,
     name: TYPE_LABELS[type] || sample.name,
+    h: sample.h || 50,
     terminals: createTerminals(sample),
   };
 }
 
 const BUILD_3D_BOUNDS = { minX: -110, maxX: 110, minY: -90, maxY: 90 };
-const BUILD_2D_BOUNDS = { minX: 45, maxX: 315, minY: 35, maxY: 225 };
+export const BUILD_2D_BOUNDS = { minX: -10, maxX: 370, minY: 35, maxY: 225 };
 
 function clamp(value, min, max) {
   return Math.max(min, Math.min(max, value));
@@ -209,6 +214,7 @@ export function createBuildComponent(type, position = {}) {
     z: 0,
     x2d: point.x2d,
     y2d: point.y2d,
+    h: template.h,
     rotation: 0,
     terminals: template.terminals,
     props: {},
@@ -278,6 +284,70 @@ export function clearSavedBuildState(activityIndex = buildState.activityIndex) {
   } catch (_) {}
 }
 
+function buildWirePairKey(wire) {
+  const from = `${wire.from.compId}:${wire.from.termId}`;
+  const to = `${wire.to.compId}:${wire.to.termId}`;
+  return [from, to].sort().join("|");
+}
+
+function terminalPair(compA, termA, compB, termB) {
+  return {
+    key: [`${compA.id}:${termA}`, `${compB.id}:${termB}`].sort().join("|"),
+    from: { compId: compA.id, termId: termA },
+    to: { compId: compB.id, termId: termB },
+  };
+}
+
+function hasTerminals(comp, ids) {
+  return comp && ids.every((id) => comp.terminals?.some((term) => term.id === id));
+}
+
+function repairLegacySeriesWiring(components, wires) {
+  if (!Array.isArray(wires) || wires.length !== 4) return null;
+  const battery = components.find((comp) => comp.type === "bat");
+  const toggle = components.find((comp) => comp.type === "sw");
+  const lamps = components.filter((comp) => comp.type === "lamp");
+  if (!battery || !toggle || lamps.length !== 2) return null;
+  if (!hasTerminals(battery, ["p", "n"]) || !hasTerminals(toggle, ["a", "b"])) return null;
+  if (!lamps.every((lamp) => hasTerminals(lamp, ["a", "b"]))) return null;
+  const lamp1 = lamps.find((lamp) => /\blamp\s*1\b/i.test(lamp.name)) || lamps[0];
+  const lamp2 = lamps.find((lamp) => lamp !== lamp1 && /\blamp\s*2\b/i.test(lamp.name))
+    || lamps.find((lamp) => lamp !== lamp1);
+  if (!lamp1 || !lamp2) return null;
+
+  const legacyPatterns = [
+    [
+      terminalPair(toggle, "b", battery, "p"),
+      terminalPair(toggle, "b", lamp1, "b"),
+      terminalPair(battery, "p", lamp2, "a"),
+      terminalPair(lamp1, "b", lamp2, "a"),
+    ],
+    [
+      terminalPair(battery, "n", toggle, "a"),
+      terminalPair(toggle, "b", lamp2, "b"),
+      terminalPair(lamp2, "a", lamp1, "b"),
+      terminalPair(lamp1, "a", battery, "p"),
+    ],
+  ];
+  const actualKeys = new Set(wires.map(buildWirePairKey));
+  const matchesLegacyPattern = legacyPatterns.some((pairs) => (
+    pairs.every((pair) => actualKeys.has(pair.key))
+  ));
+  if (actualKeys.size !== 4 || !matchesLegacyPattern) return null;
+
+  const correctPairs = [
+    terminalPair(battery, "p", lamp2, "b"),
+    terminalPair(lamp2, "a", lamp1, "b"),
+    terminalPair(lamp1, "a", toggle, "a"),
+    terminalPair(toggle, "b", battery, "n"),
+  ];
+  return correctPairs.map((pair, index) => ({
+    id: wires[index]?.id || uid("wire"),
+    from: pair.from,
+    to: pair.to,
+  }));
+}
+
 export function restoreSavedBuildState(activityIndex) {
   try {
     const store = readBuildSave();
@@ -285,11 +355,17 @@ export function restoreSavedBuildState(activityIndex) {
     if (!data) return false;
     const next = createEmptyBuildState(activityIndex);
     next.components = Array.isArray(data.components) ? data.components : [];
-    next.wires = Array.isArray(data.wires) ? data.wires : [];
+    const savedWires = Array.isArray(data.wires) ? data.wires : [];
+    const repairedWires = repairLegacySeriesWiring(next.components, savedWires);
+    next.wires = repairedWires || withoutSelfConnectedBuildWires(savedWires);
     next.selectedId = data.selectedId || null;
     next.viewMode = data.viewMode === "2d" ? "2d" : "3d";
     next.interactionMode = data.interactionMode === "interact" ? "interact" : "view";
-    next.sim.message = "Saved build loaded for this activity.";
+    next.sim.message = repairedWires
+      ? "Saved series wiring corrected to one loop."
+      : next.wires.length === savedWires.length
+        ? "Saved build loaded for this activity."
+        : "Loaded build with self-connected wires removed.";
     Object.keys(buildState).forEach((key) => delete buildState[key]);
     Object.assign(buildState, next);
     return true;
@@ -306,7 +382,7 @@ export function pushBuildHistory() {
 
 export function restoreBuildSnapshot(snapshot) {
   buildState.components = clone(snapshot.components);
-  buildState.wires = clone(snapshot.wires);
+  buildState.wires = withoutSelfConnectedBuildWires(clone(snapshot.wires));
   buildState.selectedId = snapshot.selectedId;
   buildState.viewMode = snapshot.viewMode;
   buildState.interactionMode = snapshot.interactionMode || "view";
@@ -393,7 +469,12 @@ export function deleteSelectedBuildComponent() {
 
 export function addBuildWire(from, to) {
   if (!from?.compId || !from?.termId || !to?.compId || !to?.termId) return null;
-  if (from.compId === to.compId && from.termId === to.termId) return null;
+  if (from.compId === to.compId) {
+    if (from.termId !== to.termId) {
+      buildState.sim.message = "Connect terminals on different components.";
+    }
+    return null;
+  }
   const exists = buildState.wires.some(
     (wire) =>
       (wire.from.compId === from.compId &&
@@ -412,6 +493,15 @@ export function addBuildWire(from, to) {
   buildState.wires.push(wire);
   buildState.sim.message = "Wire connected.";
   return wire;
+}
+
+function withoutSelfConnectedBuildWires(wires) {
+  return wires.filter(
+    (wire) =>
+      !wire?.from?.compId ||
+      !wire?.to?.compId ||
+      wire.from.compId !== wire.to.compId,
+  );
 }
 
 export function removeBuildWire(wireId) {

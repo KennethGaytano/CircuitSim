@@ -126,10 +126,31 @@ export function material3D(color, options = {}) {
 
 export function addBox3D(group, size, position, color, options = {}) {
   const T = window.THREE;
-  const mesh = new T.Mesh(
-    new T.BoxGeometry(size[0], size[1], size[2]),
-    material3D(color, options),
-  );
+  const bevel = Math.min(1.25, Math.min(...size) * 0.08);
+  const depth = Math.max(size[2] - bevel * 2, 0.1);
+  const halfWidth = (size[0] - bevel * 2) / 2;
+  const halfHeight = (size[1] - bevel * 2) / 2;
+  const radius = Math.min(3, halfWidth * 0.3, halfHeight * 0.3);
+  const shape = new T.Shape();
+  shape.moveTo(-halfWidth + radius, -halfHeight);
+  shape.lineTo(halfWidth - radius, -halfHeight);
+  shape.quadraticCurveTo(halfWidth, -halfHeight, halfWidth, -halfHeight + radius);
+  shape.lineTo(halfWidth, halfHeight - radius);
+  shape.quadraticCurveTo(halfWidth, halfHeight, halfWidth - radius, halfHeight);
+  shape.lineTo(-halfWidth + radius, halfHeight);
+  shape.quadraticCurveTo(-halfWidth, halfHeight, -halfWidth, halfHeight - radius);
+  shape.lineTo(-halfWidth, -halfHeight + radius);
+  shape.quadraticCurveTo(-halfWidth, -halfHeight, -halfWidth + radius, -halfHeight);
+  const geometry = new T.ExtrudeGeometry(shape, {
+    depth,
+    bevelEnabled: true,
+    bevelSegments: 2,
+    steps: 1,
+    bevelSize: bevel,
+    bevelThickness: bevel,
+  });
+  geometry.translate(0, 0, -depth / 2);
+  const mesh = new T.Mesh(geometry, material3D(color, options));
   mesh.position.set(position[0], position[1], position[2]);
   mesh.castShadow = true;
   mesh.receiveShadow = true;
@@ -149,33 +170,6 @@ export function addCylinder3D(group, radiusTop, radiusBottom, height, position, 
   mesh.receiveShadow = true;
   group.add(mesh);
   return mesh;
-}
-
-export function addLabel3D(group, text, position, size = [52, 11]) {
-  const T = window.THREE;
-  const label = document.createElement("canvas");
-  label.width = 512;
-  label.height = 112;
-  const context = label.getContext("2d");
-  context.fillStyle = "rgba(5, 17, 33, 0.88)";
-  context.beginPath();
-  if (context.roundRect) context.roundRect(6, 6, 500, 100, 26);
-  else context.rect(6, 6, 500, 100);
-  context.fill();
-  context.fillStyle = "#e7f8ff";
-  context.font = "700 54px system-ui, sans-serif";
-  context.textAlign = "center";
-  context.textBaseline = "middle";
-  context.fillText(text, 256, 57, 470);
-
-  const texture = new T.CanvasTexture(label);
-  texture.colorSpace = T.SRGBColorSpace;
-  const sprite = new T.Sprite(
-    new T.SpriteMaterial({ map: texture, transparent: true, depthWrite: false }),
-  );
-  sprite.position.set(position[0], position[1], position[2]);
-  sprite.scale.set(size[0], size[1], 1);
-  group.add(sprite);
 }
 
 export function addBoard3D() {
@@ -300,7 +294,6 @@ export function createComponent3D(component, previousState) {
       emissive: "#003d5e",
       emissiveIntensity: 0.4,
     });
-    addLabel3D(group, "9V", [0, 2, 39], [27, 8]);
   } else if (component.type === "src") {
     addBox3D(group, [82, 46, 34], [0, 0, 29], "#d8e1ee", {
       roughness: 0.32,
@@ -310,7 +303,6 @@ export function createComponent3D(component, previousState) {
       emissive: "#005577",
       emissiveIntensity: 0.5,
     });
-    addLabel3D(group, "5.0 V", [0, 5, 49], [34, 8]);
     addCylinder3D(group, 6, 6, 3, [-20, -14, 48], "#ef594a", {
       metalness: 0.7,
     });
@@ -412,7 +404,7 @@ export function createComponent3D(component, previousState) {
       metalness: 0.54,
       roughness: 0.28,
     });
-    const bulbColor = litNow ? "#ffe39b" : "#66758a";
+    const bulbColor = litNow ? "#ffe39b" : "#8497ab";
     const bulb = new T.Mesh(
       new T.SphereGeometry(12, 24, 18),
       material3D(bulbColor, {
@@ -421,15 +413,27 @@ export function createComponent3D(component, previousState) {
         emissive: litNow ? "#ffae25" : "#101a2a",
         emissiveIntensity: litNow ? 1.5 : 0.08,
         transparent: true,
-        opacity: 0.94,
+        opacity: 0.74,
+        depthWrite: false,
       }),
     );
     bulb.position.set(0, 0, 42);
     bulb.castShadow = true;
     group.add(bulb);
+    const filament = new T.Mesh(
+      new T.TorusGeometry(2.4, 0.45, 8, 18),
+      material3D(litNow ? "#ffd889" : "#69798a", {
+        emissive: litNow ? "#ff9d24" : "#000000",
+        emissiveIntensity: litNow ? 1.7 : 0,
+        roughness: 0.3,
+        metalness: 0.35,
+      }),
+    );
+    filament.position.set(0, 0, 42);
+    group.add(filament);
     if (litNow) {
       const glow = new T.PointLight(0xffb83f, 18, 95);
-      glow.position.set(0, 0, 43);
+      glow.position.set(0, 0, 49);
       group.add(glow);
     }
   } else if (component.type === "out") {
@@ -441,11 +445,8 @@ export function createComponent3D(component, previousState) {
       addCylinder3D(group, 3.2, 3.2, 1.5, [side * 9, 3, 20.5], "#06101e");
       addCylinder3D(group, 3.2, 3.2, 1.5, [side * 9, -5, 20.5], "#06101e");
     });
-    addCylinder3D(group, 2.2, 2.2, 1.5, [0, -9, 20.5], "#06101e");
-    addCylinder3D(group, 2, 2, 1.5, [0, 13, 20.5], "#8795a7");
   }
 
-  addLabel3D(group, component.name, [0, height / 2 + 7, 18], [62, 12]);
   component.terms.forEach((terminal) => {
     const color =
       terminal.col === "#d32f2f"
@@ -546,6 +547,47 @@ export function createWire3D(a, b, isLit, wireIndex) {
   }
 }
 
+function setWireHighlighted(wire, highlighted) {
+  const material = wire.material;
+  if (!material?.isMeshStandardMaterial) return;
+  if (highlighted) {
+    if (!material.userData.normalAppearance) {
+      material.userData.normalAppearance = {
+        color: material.color.clone(),
+        emissive: material.emissive.clone(),
+        emissiveIntensity: material.emissiveIntensity,
+      };
+    }
+    material.color.set("#ff8f8f");
+    material.emissive.set("#ff5252");
+    material.emissiveIntensity = 1.1;
+    return;
+  }
+  const normalAppearance = material.userData.normalAppearance;
+  if (!normalAppearance) return;
+  material.color.copy(normalAppearance.color);
+  material.emissive.copy(normalAppearance.emissive);
+  material.emissiveIntensity = normalAppearance.emissiveIntensity;
+  delete material.userData.normalAppearance;
+}
+
+export function setThreeWireHover(wireIndex) {
+  const nextWireIndex = Number.isInteger(wireIndex) ? wireIndex : null;
+  if (threeState.hoveredWireIndex === nextWireIndex) return;
+
+  const previousWire = threeState.wireMeshes.find(
+    (wire) => wire.userData.wireIndex === threeState.hoveredWireIndex,
+  );
+  if (previousWire) setWireHighlighted(previousWire, false);
+
+  threeState.hoveredWireIndex = nextWireIndex;
+  const currentWire = threeState.wireMeshes.find(
+    (wire) => wire.userData.wireIndex === nextWireIndex,
+  );
+  if (currentWire) setWireHighlighted(currentWire, true);
+  requestThreeDraw();
+}
+
 export function disposeThreeObject(object) {
   object.traverse((child) => {
     if (child.geometry) child.geometry.dispose();
@@ -568,6 +610,7 @@ export function clearThreeModel() {
   }
   threeState.terminalHitAreas = [];
   threeState.wireMeshes = [];
+  threeState.hoveredWireIndex = null;
   threeState.switchMeshes = [];
   threeState.switchMotions = [];
   threeState.previewWire = null;

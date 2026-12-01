@@ -1,6 +1,6 @@
 import { ACTS, DEFS } from "../config/activities.js";
 import { $, svg } from "../core/dom.js";
-import { simState } from "../core/state.js";
+import { isSameComponentConnection, simState } from "../core/state.js";
 import { check, explanationText } from "./circuitLogic.js";
 import { aLabel, renderBoard } from "./renderer2D.js";
 import { persist } from "./storage.js";
@@ -44,10 +44,16 @@ export function load(i, reset = false) {
   simState.cur = i;
   if (threeState.view3D) updateViewControls();
   const saved = !reset && simState.snapshots[i];
-  simState.wires =
+  simState.wires = (
     saved && Array.isArray(saved.wires)
       ? saved.wires
-      : (ACTS[i].initial || []).map((w) => [...w]);
+      : (ACTS[i].initial || []).map((w) => [...w])
+  ).filter(
+    (wire) =>
+      Array.isArray(wire) &&
+      wire.length === 2 &&
+      !isSameComponentConnection(wire[0], wire[1]),
+  );
   simState.sel = null;
   simState.state =
     saved && saved.state && typeof saved.state === "object" ? saved.state : {};
@@ -61,7 +67,7 @@ export function load(i, reset = false) {
   $("steps").innerHTML = a.steps.map((x) => `<li>${x}</li>`).join("");
   $("explanation").textContent = "";
   $("interactionHelp").textContent =
-    "How to wire: drag from one terminal (circle) to another, or tap one then the other. Tap or drag a wire to remove it. When the circuit is complete, tap the switch or breaker to turn it on. On a keyboard, use Tab and Enter.";
+    "How to wire: drag from one terminal (circle) to a terminal on a different component, or tap one then the other. Tap or drag a wire to remove it. When the circuit is complete, tap the switch or breaker to turn it on. On a keyboard, use Tab and Enter.";
   const ys = a.comps.map((c) => c.y + (c.h || 50) / 2);
   svg.setAttribute("viewBox", `0 0 360 ${Math.max(...ys) + 8}`);
   update();

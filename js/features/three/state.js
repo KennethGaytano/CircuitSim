@@ -12,6 +12,7 @@ export const threeState = {
   raycaster: null,
   terminalHitAreas: [],
   wireMeshes: [],
+  hoveredWireIndex: null,
   switchMeshes: [],
   previewWire: null,
   switchMotions: [],

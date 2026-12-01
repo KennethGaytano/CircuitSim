@@ -17,7 +17,7 @@ import {
   setBuilderInteractionMode,
   syncBuilderScene,
 } from "./scene.js";
-import { renderBuilder2D } from "./schematic2D.js";
+import { adjustBuild2DZoom, renderBuilder2D } from "./schematic2D.js";
 import { renderBuildActivityOptions, renderBuilder } from "./ui.js";
 
 function setBuildView(mode) {
@@ -32,6 +32,26 @@ function setMode(mode) {
   renderBuilder();
 }
 
+function refreshBuildSimulation() {
+  const result = simulateBuildCircuit();
+  buildState.sim.running = result.status === "ok" || result.status === "partial";
+  buildState.sim.status = result.status;
+  buildState.sim.message = result.message;
+  renderBuilder();
+  renderBuilder2D();
+  syncBuilderScene();
+}
+
+function showBuildConfirmation({ title, description, cancelLabel, confirmLabel, action }) {
+  $("buildResetTitle").textContent = title;
+  $("buildResetDescription").textContent = description;
+  $("buildResetCancel").textContent = cancelLabel;
+  $("buildResetConfirm").textContent = confirmLabel;
+  $("buildResetDialog").dataset.action = action;
+  $("buildResetDialog").showModal();
+  $("buildResetCancel").focus();
+}
+
 export async function openBuildMode(activityIndex = buildState.activityIndex, options = {}) {
   loadBuildActivity(activityIndex, options);
   renderBuildActivityOptions();
@@ -39,7 +59,7 @@ export async function openBuildMode(activityIndex = buildState.activityIndex, op
   renderBuilder2D();
   show("builder", "buildTitle");
   await initBuilderScene();
-  syncBuilderScene();
+  refreshBuildSimulation();
 }
 
 export async function openSavedBuildMode(activityIndex = buildState.activityIndex) {
@@ -55,15 +75,30 @@ export function setupBuilder() {
   });
   $("buildView3D").addEventListener("click", () => setBuildView("3d"));
   $("buildView2D").addEventListener("click", () => setBuildView("2d"));
+  $("build2DZoomOut").addEventListener("click", () => adjustBuild2DZoom(-1));
+  $("build2DZoomIn").addEventListener("click", () => adjustBuild2DZoom(1));
   $("buildModeView").addEventListener("click", () => setMode("view"));
   $("buildModeInteract").addEventListener("click", () => setMode("interact"));
   $("buildReset").addEventListener("click", () => {
-    $("buildResetDialog").showModal();
-    $("buildResetCancel").focus();
+    showBuildConfirmation({
+      title: "Reset this build?",
+      description: "This removes all components and wires from the current workspace. This action cannot be undone.",
+      cancelLabel: "Keep building",
+      confirmLabel: "Reset build",
+      action: "reset",
+    });
   });
   $("buildResetCancel").addEventListener("click", () => $("buildResetDialog").close());
   $("buildResetConfirm").addEventListener("click", () => {
+    const action = $("buildResetDialog").dataset.action;
     $("buildResetDialog").close();
+    if (action === "clear-save") {
+      clearSavedBuildState(buildState.activityIndex);
+      buildState.sim.message = "Saved build cleared for this activity.";
+      renderBuilder();
+      renderBuilder2D();
+      return;
+    }
     openBuildMode(buildState.activityIndex);
   });
   $("buildDelete").addEventListener("click", () => {
@@ -71,20 +106,17 @@ export function setupBuilder() {
   });
   $("buildRotate").addEventListener("click", () => {
     if (rotateBuildComponent(buildState.selectedId)) {
-      syncBuilderScene();
-      renderBuilder();
+      refreshBuildSimulation();
     }
   });
   $("buildUndo").addEventListener("click", () => {
     if (undoBuild()) {
-      syncBuilderScene();
-      renderBuilder();
+      refreshBuildSimulation();
     }
   });
   $("buildRedo").addEventListener("click", () => {
     if (redoBuild()) {
-      syncBuilderScene();
-      renderBuilder();
+      refreshBuildSimulation();
     }
   });
   $("buildSave").addEventListener("click", () => {
@@ -94,22 +126,14 @@ export function setupBuilder() {
     renderBuilder2D();
   });
   $("buildClearSave").addEventListener("click", () => {
-    if (!window.confirm("Clear the saved build for this activity? This cannot be undone.")) return;
-    clearSavedBuildState(buildState.activityIndex);
-    buildState.sim.message = "Saved build cleared for this activity.";
-    renderBuilder();
-    renderBuilder2D();
+    showBuildConfirmation({
+      title: "Clear the saved build?",
+      description: "This removes the saved copy for this activity. Your current workspace will stay as it is.",
+      cancelLabel: "Keep save",
+      confirmLabel: "Clear save",
+      action: "clear-save",
+    });
   });
-  $("buildSimulate").addEventListener("click", () => {
-    const result = simulateBuildCircuit();
-    buildState.sim.running = result.status === "ok" || result.status === "partial";
-    buildState.sim.status = result.status;
-    buildState.sim.message = result.message;
-    renderBuilder();
-    renderBuilder2D();
-    syncBuilderScene();
-  });
-
   document.addEventListener("keydown", (event) => {
     if ($("builder").hidden) return;
     const tag = event.target?.tagName;
@@ -119,8 +143,7 @@ export function setupBuilder() {
   });
 
   document.addEventListener("buildmodelchange", () => {
-    renderBuilder();
-    renderBuilder2D();
+    refreshBuildSimulation();
   });
 
   renderBuilder();

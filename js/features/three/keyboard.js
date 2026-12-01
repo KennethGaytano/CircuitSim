@@ -1,6 +1,10 @@
 import { ACTS } from "../../config/activities.js";
 import { $ } from "../../core/dom.js";
-import { addWire, simState } from "../../core/state.js";
+import {
+  addWire,
+  isSameComponentConnection,
+  simState,
+} from "../../core/state.js";
 import { toggles } from "../circuitLogic.js";
 import { toggleCircuitSwitch, update } from "../simulator.js";
 import { terminalLabel } from "./scene.js";
@@ -105,9 +109,12 @@ export function renderThreeKeyboardControls() {
           return;
         }
 
-        const previousCount = simState.wires.length;
-        addWire(startId, id);
-        if (simState.wires.length === previousCount) {
+        if (isSameComponentConnection(startId, id)) {
+          $("threeKeyboardStatus").textContent =
+            "Choose a terminal on a different component.";
+          return;
+        }
+        if (!addWire(startId, id)) {
           $("threeKeyboardStatus").textContent =
             "Those terminals are already connected.";
           return;

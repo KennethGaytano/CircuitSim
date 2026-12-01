@@ -11,6 +11,7 @@ import {
   removeBuildWire,
   toggleBuildComponent,
 } from "../../core/buildModel.js";
+import { renderBuilder } from "./ui.js";
 
 let T = null;
 let scene = null;
@@ -31,6 +32,9 @@ let needsRender = true;
 const cameraState = { theta: Math.PI / 2, phi: 0.82, radius: 420 };
 const MIN_ZOOM = 220;
 const MAX_ZOOM = 900;
+const touchPointers = new Map();
+let pinchStartDistance = 0;
+let pinchStartRadius = cameraState.radius;
 
 const componentMeshes = new Map();
 const renderedSwitchStates = new Map();
@@ -39,6 +43,7 @@ const terminalMeshes = [];
 const wireMeshes = [];
 const SWITCH_ANIMATION_MS = 260;
 let previewWire = null;
+let hoveredWireId = null;
 
 function emitChange() {
   document.dispatchEvent(new CustomEvent("buildmodelchange"));
@@ -128,14 +133,13 @@ function addLabel(group, text, position, size) {
   const label = new T.Mesh(new T.PlaneGeometry(size[0], size[1]), new T.MeshBasicMaterial({ map: texture, transparent: true }));
   label.position.set(...position);
   label.rotation.x = -Math.PI / 2;
-  label.name = "componentLabel";
   label.raycast = () => {};
   group.add(label);
 }
 
 function addTerminal(group, terminal, compId, preview = false) {
   const x = terminal.side === "l" ? -34 : 34;
-  const y = -terminal.dy * 0.5;
+  const y = terminal.dy * 0.5;
   const z = 15;
     addCylinder(group, 3.2, 3.2, 2.6, [x, y, z - 1], "#29394c", { roughness: 0.35, metalness: 0.5 });
   const color = terminal.color || "#f3bd55";
@@ -216,7 +220,6 @@ function createComponentMesh(comp, previousSwitchState, preview = false) {
     });
   }
 
-  addLabel(group, comp.name, [0, 30, 16], [31, 6]);
   comp.terminals.forEach((terminal) => addTerminal(group, terminal, comp.id, preview));
 
   return group;
@@ -243,14 +246,43 @@ function setComponentHighlighted(mesh, highlighted) {
   });
 }
 
-function setComponentLabelVisible(id, visible) {
-  const label = componentMeshes.get(id)?.getObjectByName("componentLabel");
-  if (!label) return;
-  label.visible = visible;
+function setWireHighlighted(mesh, highlighted) {
+  const material = mesh.material;
+  if (!material?.isMeshStandardMaterial) return;
+  if (highlighted) {
+    material.userData.normalAppearance = {
+      color: material.color.clone(),
+      emissive: material.emissive.clone(),
+      emissiveIntensity: material.emissiveIntensity,
+    };
+    material.color.set("#ff8f8f");
+    material.emissive.set("#ff5252");
+    material.emissiveIntensity = 1.1;
+    return;
+  }
+  const normalAppearance = material.userData.normalAppearance;
+  if (!normalAppearance) return;
+  material.color.copy(normalAppearance.color);
+  material.emissive.copy(normalAppearance.emissive);
+  material.emissiveIntensity = normalAppearance.emissiveIntensity;
+  delete material.userData.normalAppearance;
+}
+
+function setHoveredWire(wireId) {
+  if (hoveredWireId === wireId) return;
+  const previous = wireMeshes.find((mesh) => mesh.userData.wireId === hoveredWireId);
+  if (previous) setWireHighlighted(previous, false);
+  hoveredWireId = wireId;
+  const current = wireMeshes.find((mesh) => mesh.userData.wireId === hoveredWireId);
+  if (current) setWireHighlighted(current, true);
+  if (canvas) {
+    canvas.style.cursor = hoveredWireId && buildState.interactionMode === "interact" ? "pointer" : "";
+  }
   requestRender();
 }
 
 function clearWireMeshes() {
+  setHoveredWire(null);
   wireMeshes.forEach((mesh) => {
     root.remove(mesh);
     mesh.geometry?.dispose();
@@ -540,6 +572,22 @@ function clearPreviewWire() {
 
 function onPointerDown(event) {
   if (!canvas || buildState.viewMode !== "3d" || event.button !== 0) return;
+  if (event.pointerType === "touch") {
+    touchPointers.set(event.pointerId, { x: event.clientX, y: event.clientY });
+    canvas.setPointerCapture(event.pointerId);
+    if (touchPointers.size === 2) {
+      if (wiring) clearPreviewWire();
+      cameraDrag = null;
+      dragging = null;
+      wiring = null;
+      canvas.style.cursor = "";
+      pinchStartDistance = touchDistance();
+      pinchStartRadius = cameraState.radius;
+      return;
+    }
+    if (touchPointers.size > 2) return;
+  }
+  setHoveredWire(null);
   if (buildState.armedType) {
     const type = buildState.armedType;
     clearArmedBuildComponent();
@@ -584,6 +632,7 @@ function onPointerDown(event) {
     if (!point || !comp) return;
     dragging = {
       id: compId,
+      pointerId: event.pointerId,
       offsetX: comp.x - point.x,
       offsetY: comp.y - point.y,
       startX: comp.x,
@@ -601,6 +650,16 @@ function onPointerDown(event) {
 }
 
 function onPointerMove(event) {
+  if (event.pointerType === "touch" && touchPointers.has(event.pointerId)) {
+    touchPointers.set(event.pointerId, { x: event.clientX, y: event.clientY });
+    if (pinchStartDistance > 0 && touchPointers.size === 2) {
+      const distance = touchDistance();
+      if (distance > 0) {
+        setCameraRadius((pinchStartRadius * pinchStartDistance) / distance);
+      }
+      return;
+    }
+  }
   if (buildState.armedType && !cameraDrag && !dragging && !wiring) {
     updateHoverGhost(event);
     return;
@@ -626,7 +685,10 @@ function onPointerMove(event) {
     if (end) setPreviewWire(start, end);
     return;
   }
-  if (!dragging) return;
+  if (!dragging) {
+    setHoveredWire(wireAt(event));
+    return;
+  }
   const point = groundPoint(event);
   if (!point) return;
   const x = Math.max(-110, Math.min(110, point.x + dragging.offsetX));
@@ -634,7 +696,6 @@ function onPointerMove(event) {
   if (!dragging.moved && Math.hypot(x - dragging.startX, y - dragging.startY) > 1) {
     pushBuildHistory();
     dragging.moved = true;
-    setComponentLabelVisible(dragging.id, false);
   }
   moveBuildComponent(dragging.id, { x, y });
   const mesh = componentMeshes.get(dragging.id);
@@ -644,6 +705,7 @@ function onPointerMove(event) {
 }
 
 function onPointerUp(event) {
+  removeTouchPointer(event);
   if (cameraDrag && cameraDrag.pointerId === event.pointerId) {
     cameraDrag = null;
     if (canvas?.hasPointerCapture(event.pointerId)) canvas.releasePointerCapture(event.pointerId);
@@ -655,6 +717,7 @@ function onPointerUp(event) {
     if (target && (target.compId !== wiring.from.compId || target.termId !== wiring.from.termId)) {
       const wire = addBuildWire(wiring.from, target);
       if (wire) { rebuildWireMeshes(); emitChange(); }
+      else renderBuilder();
     }
     wiring = null;
     if (canvas?.hasPointerCapture(event.pointerId)) canvas.releasePointerCapture(event.pointerId);
@@ -662,7 +725,6 @@ function onPointerUp(event) {
   }
   if (!dragging) return;
   if (dragging.moved) {
-    setComponentLabelVisible(dragging.id, true);
     setSelection(dragging.id);
   } else if (dragging.canToggle && toggleBuildComponent(dragging.id)) {
     rebuildComponentMeshes();
@@ -672,6 +734,36 @@ function onPointerUp(event) {
   }
   dragging = null;
   if (canvas?.hasPointerCapture(event.pointerId)) canvas.releasePointerCapture(event.pointerId);
+}
+
+function onPointerCancel(event) {
+  removeTouchPointer(event);
+  if (wiring?.pointerId === event.pointerId) {
+    clearPreviewWire();
+    wiring = null;
+  }
+  if (cameraDrag?.pointerId === event.pointerId) cameraDrag = null;
+  if (dragging?.pointerId === event.pointerId) dragging = null;
+  canvas.style.cursor = "";
+}
+
+function touchDistance() {
+  const [first, second] = [...touchPointers.values()];
+  return first && second
+    ? Math.hypot(first.x - second.x, first.y - second.y)
+    : 0;
+}
+
+function removeTouchPointer(event) {
+  if (event.pointerType !== "touch") return;
+  touchPointers.delete(event.pointerId);
+  if (touchPointers.size < 2) pinchStartDistance = 0;
+}
+
+function setCameraRadius(radius) {
+  cameraState.radius = Math.max(MIN_ZOOM, Math.min(MAX_ZOOM, radius));
+  applyCamera();
+  requestRender();
 }
 
 function updateHoverGhost(event, type = buildState.armedType) {
@@ -720,12 +812,14 @@ function onDragLeave(event) {
   hideHoverGhost();
 }
 
+function onPointerLeave() {
+  setHoveredWire(null);
+}
+
 function onWheel(event) {
   if (!canvas || buildState.viewMode !== "3d") return;
   event.preventDefault();
-  cameraState.radius = Math.max(MIN_ZOOM, Math.min(MAX_ZOOM, cameraState.radius * (event.deltaY < 0 ? 0.9 : 1.1)));
-  applyCamera();
-  requestRender();
+  setCameraRadius(cameraState.radius * (event.deltaY < 0 ? 0.9 : 1.1));
 }
 
 export async function initBuilderScene() {
@@ -742,7 +836,10 @@ export async function initBuilderScene() {
   window.addEventListener("resize", onResize);
   canvas.addEventListener("pointerdown", onPointerDown);
   canvas.addEventListener("pointermove", onPointerMove);
+  canvas.addEventListener("pointerleave", onPointerLeave);
   window.addEventListener("pointerup", onPointerUp);
+  window.addEventListener("pointercancel", onPointerCancel);
+  canvas.addEventListener("lostpointercapture", removeTouchPointer);
   canvas.addEventListener("wheel", onWheel, { passive: false });
   canvas.addEventListener("dragover", onDragOver);
   canvas.addEventListener("dragleave", onDragLeave);
@@ -760,6 +857,9 @@ export function syncBuilderScene() {
 
 export function setBuilderInteractionMode(mode) {
   buildState.interactionMode = mode;
+  if (canvas) {
+    canvas.style.cursor = hoveredWireId && mode === "interact" ? "pointer" : "";
+  }
 }
 
 export function getBuilderCanvas() {

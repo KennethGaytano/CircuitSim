@@ -1,6 +1,10 @@
 import { THREE_CAMERA_HOME } from "../../config/constants.js";
 import { $ } from "../../core/dom.js";
-import { addWire, simState } from "../../core/state.js";
+import {
+  addWire,
+  isSameComponentConnection,
+  simState,
+} from "../../core/state.js";
 import { toggleCircuitSwitch, update } from "../simulator.js";
 import { setThreeMessage, setViewMode, updateViewControls } from "./index.js";
 import {
@@ -11,6 +15,7 @@ import {
   requestThreeDraw,
   resize3D,
   setCameraPosition,
+  setThreeWireHover,
   terminalLabel,
 } from "./scene.js";
 import { threeState } from "./state.js";
@@ -50,6 +55,16 @@ export function setupThreeControls(canvas) {
     if (event.pointerType !== "touch") return;
     touchPointers.delete(event.pointerId);
     if (touchPointers.size < 2) pinchStartDistance = 0;
+  };
+
+  const updateWireHover = (event) => {
+    const wireIndex =
+      event.pointerType === "touch" ? null : wireAt3D(event, canvas);
+    setThreeWireHover(wireIndex);
+    canvas.style.cursor =
+      Number.isInteger(wireIndex) && threeState.interactionMode === "interact"
+        ? "pointer"
+        : "";
   };
 
   canvas.addEventListener("pointerdown", (event) => {
@@ -131,11 +146,11 @@ export function setupThreeControls(canvas) {
         return;
       }
     }
-    if (
-      !threeState.drag ||
-      threeState.drag.pointerId !== event.pointerId
-    )
+    if (!threeState.drag) {
+      updateWireHover(event);
       return;
+    }
+    if (threeState.drag.pointerId !== event.pointerId) return;
     if (
       threeState.drag.mode === "switch" &&
       Math.hypot(
@@ -182,11 +197,14 @@ export function setupThreeControls(canvas) {
       const targetId = terminalAt3D(event, canvas);
       clearPreviewWire3D();
       if (targetId && targetId !== drag.terminalId) {
-        const previousCount = simState.wires.length;
-        addWire(drag.terminalId, targetId);
-        if (simState.wires.length !== previousCount) {
+        if (isSameComponentConnection(drag.terminalId, targetId)) {
+          $("status").className = "bad";
+          $("status").textContent =
+            "Connect terminals on different components.";
+        } else if (addWire(drag.terminalId, targetId)) {
           simState.sel = null;
           update();
+          updateWireHover(event);
           return;
         }
       }
@@ -203,6 +221,7 @@ export function setupThreeControls(canvas) {
       simState.sel = null;
       update();
     }
+    updateWireHover(event);
   });
 
   canvas.addEventListener("pointercancel", (event) => {
@@ -212,6 +231,11 @@ export function setupThreeControls(canvas) {
     threeState.drag = null;
     canvas.style.cursor = "";
     requestThreeDraw();
+    updateWireHover(event);
+  });
+  canvas.addEventListener("pointerleave", () => {
+    setThreeWireHover(null);
+    canvas.style.cursor = "";
   });
   canvas.addEventListener("lostpointercapture", removeTouchPointer);
   canvas.addEventListener("wheel", (event) => {

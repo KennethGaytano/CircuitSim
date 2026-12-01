@@ -21,13 +21,13 @@
 - **Project purpose:** A browser-based interactive introduction to basic circuit wiring.
 - **Main technologies:** HTML, CSS, and JavaScript; Three.js is loaded on demand for the optional 3D view. No build step is documented.
 - **Current status:** In Progress
-- **Last updated:** 2026-11-30
+- **Last updated:** 2026-12-02
 
 ## Current Status
 
 Write a short, factual summary of where the project stands.
 
-- **Working features:** The source includes five guided wiring activities, saved progress, a tutorial, and circuit feedback. The optional 3D view renders all activities and stays synchronized with live wires and switch state; it supports terminal-to-terminal wire dragging, wire removal, direct switch/breaker toggling with an animated lever, and mobile pinch zoom. The 2D simulator remains the default. Build mode now opens from the activity menu with a workspace, activity-based component toolbox, tap-to-place or drag/drop placement, movable components, wiring, simulation, and save/load; placed switches can be dragged or tapped without losing either action.
+- **Working features:** The source includes five guided wiring activities, saved progress, a tutorial, and circuit feedback. The optional 3D view renders all activities and stays synchronized with live wires and switch state; its models use softened beveled edges without text overlays, and it supports terminal-to-terminal wire dragging, wire removal, direct switch/breaker toggling with an animated lever, mobile pinch zoom, and red wire highlighting on hover. Guided 3D components follow Build Mode's dark bases, layered casing, charcoal switch rockers, and spherical lamp style; the lamp keeps a visible filament. The 2D simulator remains the default. Build mode now opens from the activity menu with a workspace, activity-based component toolbox, tap-to-place or drag/drop placement, 3D component movement, wiring with automatic circuit updates, and save/load. Guided Activities and Build Mode share one 2D component renderer, wire geometry, component styling, and canvas grid; Build Mode palette previews use the same renderer. The Build Mode 2D view now projects each component from its exact 3D board position, mirrors world X to match the 3D camera, uniformly scales the arrangement, and fits the circuit to view without snapping components into a grid. The series preset keeps Switch and Battery above Lamp 1 and Lamp 2, with the battery + terminal visually on the right. Build Mode 2D wires stay attached to terminal centers and route around component cards using terminal-side channels. 3D build wires highlight on hover, with a pointer cursor indicating wires can be removed in Interact mode.
 - **Partially working features:** The landing page, activity menu, and wiring app share the dark electrical-lab theme. Landing-page entry points and simulator layouts were browser-checked at desktop and mobile widths. Broader circuit-building and progression flows still need testing.
 - **Features not started:** Not yet documented
 
@@ -35,13 +35,14 @@ Write a short, factual summary of where the project stands.
 
 | Feature | Status | Notes |
 |---|---|---|
-| Landing page redesign | Needs testing | Dark-mode reference applied; duplicate activity-menu and tutorial shortcuts were removed from the landing page. The sandbox highlight and free-build wording were removed with the sandbox feature. Desktop and 320px/390px mobile layouts were browser-checked; remaining anchor links need testing. |
-| Wiring activities and learning tools | Needs testing | The app now offers five guided activities; push-button, fault-finding, and sandbox modes were removed. All activities retain Undo, Reset, Show guide, and Explain circuit. A headless DOM check confirmed five activity tabs, three primary menu cards, two expanded menu cards, and two hero highlights. Wires can be removed by dragging or keyboard activation. Broader circuit-building and progression flows remain untested. |
-| Toggleable 3D activity views | Needs testing | Three.js loads only when selected. Reusable 3D geometry covers the source, battery, switches, breaker, lamps, and outlet; only live wires are drawn. Desktop and mobile views were browser-checked. Keyboard camera rotation, terminal connect/remove, and switch operation were checked; other browsers and lower-powered devices remain untested. |
+| Landing page redesign | Needs testing | Dark-mode reference applied; duplicate activity-menu and tutorial shortcuts were removed from the landing page. The hero highlights now call out guided activities, instant feedback, and Build Mode. Desktop and 320px/390px mobile layouts were browser-checked; remaining anchor links need testing. |
+| Wiring activities and learning tools | Needs testing | The app now offers five guided activities; push-button, fault-finding, and sandbox modes were removed. All activities retain Undo, Reset, Show guide, and Explain circuit. A headless DOM check confirmed five activity tabs, three primary menu cards, two expanded menu cards, and three hero highlights. Wires can be removed by dragging or keyboard activation. Guided Activities now reject wires between two terminals on the same component in 2D and 3D, and discard such connections from restored activity progress. Guided 2D wire-drag previews use the SVG screen transform for accurate pointer alignment, and wires highlight red on hover. Broader circuit-building and progression flows remain untested. |
+| Toggleable 3D activity views | Needs testing | Three.js loads only when selected. Reusable 3D geometry covers the source, battery, switches, breaker, lamps, and outlet, with softened bevels and no text labels; only live wires are drawn. Guided models follow Build Mode's dark bases, layered casings, charcoal switch rockers, and spherical lamp style with a visible filament. Live wires highlight red on hover and return to their original color on leave. Desktop and mobile views were browser-checked. Keyboard camera rotation, terminal connect/remove, and switch operation were checked; other browsers and lower-powered devices remain untested. |
 | Mobile pinch zoom in 3D | Needs testing | Two-finger pinch zooms the 3D camera and cancels any active one-finger drag so it cannot rotate the camera or change wires. Verified with simulated touch events in headless Edge at 390px; physical touch devices and other browsers remain untested. |
 | Mobile swipe rotation in 3D | Needs testing | One-finger camera drags now use the same direction as the rotate buttons: swipe left/right changes left/right rotation and swipe up/down changes up/down rotation. Verified with simulated touch events in headless Chrome at 390px; physical touch devices and other browsers remain untested. |
 | 3D View/Interact mode | Needs testing | 3D defaults to View mode so drags rotate/zoom without editing. Interact mode enables terminal connect, wire remove, and switch toggle; keyboard edit controls are hidden/blocked in View mode. Verified with simulated headless Chrome checks at 390px; physical touch devices and other browsers remain untested. |
-| Build mode foundation | In progress | Menu opens build mode with selected activity goal, activity-based toolbox, editable 3D/2D workspace, properties panel, wiring, simulation, and save/load. Switch/breaker placement supports dragging and tap-to-toggle with on/off animation; 2D wires use guided-style outward cubic curves, wires between the same components are separated visually, terminal labels draw above them, and touch users can tap-to-place components. The properties panel now has designed empty and selected states; tablet/mobile layouts have dedicated arrangements. 3D animation, wire-drag pointer alignment, and keyboard/screen-reader editing still need manual browser verification. |
+| Shared 2D component design | Completed | Guided Activities, Build Mode, and the Build Mode palette use one SVG component renderer and common component/wire styles. Browser-checked matching card/label/terminal dimensions and colors, switch states, lit lamps, wires, and the 3-way switch at desktop and 320px widths. Build Mode 2D wires now use direct 3D-style arches instead of side-facing handles, and Builder 3D terminal order matches the 2D schematic. |
+| Build mode foundation | In progress | Menu opens build mode with selected activity goal, activity-based toolbox, editable 3D/2D workspace, properties panel, wiring with automatic circuit updates, and save/load. The native activity selector keeps its keyboard behavior and has themed dark choices with a teal selected state. Broken 3D component-name overlays are removed while battery/source markings and 2D names remain. Build Mode 2D component labels, terminal markings, lamp symbols, switch states, card dimensions, wires, and grid now use the same renderer and styles as Guided Activities; the palette previews use that renderer too. Switch/breaker placement supports dragging and tap-to-toggle with on/off animation; same-component terminal pairs are rejected in 2D and 3D, with old saved/undo wires filtered; 3D wires highlight red on hover and show a pointer cursor in Interact mode; Build Mode 2D wire curves adapt to terminal spacing to prevent loops when connected terminals are close together. The 2D view projects component positions from the 3D board (3D X mirrored to match the camera, 3D Y used for vertical placement), uniformly scales the exact arrangement, and fits the whole circuit in view without snapping or re-spacing components. The series preset shows switch and battery on the top row with Lamp 1 and Lamp 2 below, and its battery + terminal is visually on the right. It supports click- or drag-to-connect wiring and switch toggling, zoom controls, cursor-anchored mouse-wheel zoom, and background dragging to pan. Wires stay centered on terminals and route through terminal-side channels around component cards. Touch users can tap-to-place components. The properties panel now has designed empty and selected states; tablet/mobile layouts have dedicated arrangements. 3D animation and keyboard/screen-reader editing still need manual browser verification. |
 
 Use these status labels consistently:
 - `Not started`
@@ -51,6 +52,216 @@ Use these status labels consistently:
 - `Blocked`
 
 ## Recent Work
+
+### [2026-12-02] - Project Build Mode 2D layout from exact 3D board positions
+
+- **Request:** Fix only the 2D layout so it visually mirrors the 3D board: use 3D positions, fit-to-view, matching terminal sides (battery + on the right), clean curved or routed wires, and live updates when 3D components move. Do not change connections, terminal IDs, or simulation. Follow-up request: keep the exact position where the user placed each component instead of snapping to a normalized grid.
+- **Work completed:** Added `project3Dto2D()` and replaced the fixed 2D grid with an exact projection from each component's 3D board X/Y. World X is mirrored because the 3D camera shows world +X toward screen left; world Y becomes 2D vertical placement. A uniform scale converts 3D board units to the 2D card size, and the arrangement is centered and fit to view without row/column clustering, snapping, or automatic re-spacing. Terminal sides are derived for display, with the battery + terminal placed on the visual right while terminal IDs remain unchanged. Existing 3D wires and simulation data were not modified.
+- **Files changed:** `js/features/builder/schematic2D.js`, `PROJECT_PROGRESS.md`.
+- **Verification:** `node --check js/features/builder/schematic2D.js` and `git diff --check` passed. Headless Edge verified exact projected positions: Switch [-127.27,-90.91], Battery [127.27,-90.91], Lamp 1 [-127.27,90.91], Lamp 2 [127.27,90.91]; exact projected distances (254.55 horizontal, 181.82 vertical); battery + at x=207.27 and − at x=47.27; both terminal-centered wire endpoints; no wire points inside component cards; fit-to-view bounds; unchanged simulation (switch off open, switch on all lamps lit); and a 3D move to x=-10 producing exact 2D x=18.18 with its wire following.
+- **Remaining work:** Manual visual QA at phone, tablet, and desktop widths. Generated screenshots could not be visually inspected because this model does not support image input.
+
+### [2026-12-02] - Align Build Mode 2D layout, wiring, and series repair with the required loop
+
+- **Request:** Make the Build Mode 2D view readable and consistent with 3D wiring, keep both views on one shared model, and use the series loop Battery + → Lamp 2 B, Lamp 2 A → Lamp 1 B, Lamp 1 A → Switch A, Switch B → Battery −.
+- **Work completed:** Replaced 2D saved-coordinate placement with a deterministic two-column auto-layout. The series preset order is Switch, Battery, Lamp 1, Lamp 2, placing switch and battery on the top row and both lamps on the bottom row. Replaced direct arch-only 2D wires with side-aware orthogonal routing that exits terminals outward, uses channels around cards, and chooses the gap between rows. Updated the saved-build repair to normalize both the original wrong series pattern and the previous repaired loop to the required loop, while leaving other wire patterns untouched.
+- **Files changed:** `js/features/builder/schematic2D.js`, `js/core/buildModel.js`, `PROJECT_PROGRESS.md`.
+- **Verification:** `node --check` passed for both changed JS files; `git diff --check` passed. Headless Edge verified wrong-pattern and old-loop repair, required-loop wiring, series preset positions, no routed wire points inside component cards, and simulation: switch off leaves both lamps off, switch on lights both, and removing a wire opens the circuit. A second headless Edge check verified deleting and re-adding a component and its wires updates both views, the component/wire counters, and the simulation.
+- **Remaining work:** Manual visual QA at phone, tablet, and desktop widths.
+
+### [2026-12-02] - Repair legacy series wiring on saved Build Mode builds
+
+- **Request:** Remove the saved series wiring where switch B connected to battery +, switch B also connected to Lamp 1 B, battery + connected to Lamp 2 A, and Lamp 1 B connected to Lamp 2 A. The correct series loop is Battery right → Switch A, Switch B → Lamp 2 B, Lamp 2 A → Lamp 1 B, and Lamp 1 A → Battery left.
+- **Cause:** Build Mode stores one shared wire list for both views. A previously saved series build could still contain that exact four-wire parallel/shorted pattern, so both the 3D and 2D views kept rendering it. Correct builds were not affected.
+- **Work completed:** Added a saved-build repair in `restoreSavedBuildState()` that only runs for the series activity when the saved wiring is exactly the known wrong four-wire pattern. It replaces those four wires with the correct series loop and keeps the existing components and their 3D/2D positions. Other wire patterns and other activities are left alone.
+- **Files changed:** `js/core/buildModel.js` and this progress file.
+- **Verification:** Headless Edge loaded a saved build containing the exact wrong pattern; its restored wires became the four correct connections and the 2D paths matched the series rectangle. A separate saved build that already had the correct four wires was loaded unchanged. `node --check js/core/buildModel.js` and `git diff --check` passed.
+
+### [2026-12-02] - Reflect Build Mode 3D builds in the 2D view
+
+- **Request:** When the user builds or moves components in Build Mode 3D, the 2D view must show the same build instead of a separate fixed arrangement. Both views must keep the same wiring.
+- **Cause:** Build Mode already stores each component's 3D position (`x`/`y`) and its matching 2D position (`x2d`/`y2d`) in the same build state, and both views already read the shared `buildState.wires` list. A temporary fixed-grid 2D layout ignored the saved 2D positions, so a user's 3D arrangement was not reflected in 2D.
+- **Work completed:** Restored the Build Mode 2D layout to use each component's saved `x2d`/`y2d`, which are updated whenever a component is placed or moved in 3D. The fixed activity-order grid and its unused activity import were removed. Wiring continues to use the shared wire records, so terminal connections made in 3D appear in 2D without a second wire list.
+- **Files changed:** `js/features/builder/schematic2D.js` and this progress file.
+- **Verification:** Headless Edge placed four components at known 3D positions, rendered 2D, moved the battery in 3D, and rendered 2D again. The 2D terminal coordinates changed to match the new 3D position while the other components stayed put. An earlier controlled build also confirmed that the shared series wires render cleanly and both lamps light when the switch is on. `node --check js/features/builder/schematic2D.js` and `git diff --check` passed.
+
+### [2026-12-02] - Match Build Mode 2D wires to the 3D routing
+
+- **Request:** Make the Build Mode 2D wiring connections match the 3D view.
+- **Cause:** Build Mode 2D used side-facing cubic handles that left and entered terminals horizontally, producing S-curves and loops for terminals facing away from the travel direction. Build Mode 3D instead draws a direct arch between the terminal points. Builder 3D also negated each terminal's `dy`, which reversed the upper/lower terminal order on the 3-way switch compared with 2D.
+- **Work completed:** Replaced the Build Mode 2D side-handle path with a direct quadratic arch that lifts toward the top of the board like the 3D arch, reused it for the drag preview, and kept the small offset for multiple wires between the same pair. Removed the side-facing routing helper. Changed the Builder 3D terminal offset to use `terminal.dy` so its vertical terminal order matches the 2D schematic.
+- **Files changed:** `js/features/builder/schematic2D.js`, `js/features/builder/scene.js`, and this progress file.
+- **Verification:** `node --check` passed for both edited JavaScript files and `git diff --check` passed. Browser verification of the 2D arcs and 3-way terminal order was not run in this session.
+
+### [2026-12-02] - Fix looping Build Mode 2D wires
+
+- **Request:** Correct the 2D wire layout that did not match the actual component connections.
+- **Cause:** Every wire used a fixed 55-unit curve handle. When two facing terminals were close together, the control points extended past each other and made the wire fold back into a loop.
+- **Work completed:** Scaled the shared wire handle down for short endpoint distances while keeping the existing maximum curve reach for longer connections. This prevents short wires from looping and keeps the routed paths in sync with their connected terminals in both 2D modes.
+- **Files changed:** `js/features/component2D.js` and this progress file.
+- **Verification:** JavaScript syntax and `git diff --check` passed. A controlled four-component layout had no wire intersections, but a follow-up screenshot showed that existing saved 2D component positions still overlapped; the coordinate mapping and saved-build migration below address that missed case.
+
+### [2026-12-02] - Separate overlapping saved Build Mode components
+
+- **Request:** Fix the 2D build layout that still showed wires looping and disappearing under components.
+- **Cause:** 2D component cards had grown to 160 units wide, but Build Mode still mapped 3D positions into the older, narrower horizontal range. Existing version-3 saves also kept those compressed 2D positions, so opposing terminals could overlap and hide their wire endpoints behind component cards.
+- **Work completed:** Widened the 2D coordinate range, migrated version-3 saved builds from their unchanged 3D coordinates into the expanded range, and increased the default 2D fallback spacing. The existing adaptive wire handles then route the now-separated terminals without folding back.
+- **Files changed:** `js/core/buildModel.js`, `js/features/builder/schematic2D.js`, and this progress file.
+- **Verification:** JavaScript syntax and `git diff --check` passed. Browser-tested a version-3 saved build with intentionally overlapping 2D coordinates: all four cards separated, four wires had no crossings, both lamps lit, and switching off removed both glows. Saved as version 4 and reloaded to confirm the layout persists. At 320px there was no horizontal page overflow, and the browser console had no errors.
+
+### [2026-12-02] - Share the 2D component design across modes
+
+- **Request:** Use one component design and renderer across Guided Activities, Build Mode, and the Build Mode palette.
+- **Work completed:** Added a shared SVG component renderer, terminal-position helper, and curved-wire path helper. Both modes now use the same card size, labels, terminal markers, switch/source/outlet states, lamp glow, wire appearance, and dark dotted grid. Build Mode's palette renders icons with the shared component renderer; its larger 3-way switch retains the Guided Activities dimensions.
+- **Files changed:** `js/features/component2D.js`, `js/features/renderer2D.js`, `js/features/geometry.js`, `js/features/builder/schematic2D.js`, `js/features/builder/ui.js`, `js/core/buildModel.js`, `css/base.css`, `css/variables.css`, `css/pages/simulator.css`, `css/pages/builder.css`, and this progress file.
+- **Verification:** JavaScript syntax and `git diff --check` passed. Browser-tested Build Mode component placement, switch toggling, all four series wires, lamp glow, and the 3-way switch's 90-unit height and terminal spacing. Guided Activities completed the same series circuit and lit both lamps. Computed card dimensions, colors, labels, terminal markers, and wire width match across modes. At 320px, the Build Mode canvas, palette icons, and zoom controls fit without horizontal overflow. No browser console errors were reported.
+
+### [2026-12-02] - Match Build Mode 2D components to guided Activities
+
+- **Request:** Match Build Mode 2D component labels, their positions, and symbols to the guided Activities 2D reference.
+- **Work completed:** Component names are centered near the top, terminal labels and colored dots sit just inside each component, and the battery markings, switch state text, source/outlet status, and lamp icon match guided 2D. When lit, the lamp body stays dark while the globe fills amber beneath its cyan outline and filament, with the same translucent amber halo as guided 2D. Wrapped names remain supported.
+- **Files changed:** `js/features/builder/schematic2D.js`, `css/pages/builder.css`, and this progress file.
+- **Verification:** The final shared-renderer implementation was browser-tested; see “Share the 2D component design across modes” above.
+
+### [2026-12-02] - Prevent same-component terminal wiring
+
+- **Request:** Prevent the shown wiring pattern in guided Activities and Build Mode, including both 2D and 3D views.
+- **Work completed:** Rejected wires between two terminals belonging to the same component in both wiring models, added clear feedback and updated connection instructions, and filtered legacy self-connected wires when restoring progress, saved builds, or undo snapshots.
+- **Files changed:** `js/core/state.js`, `js/core/buildModel.js`, `js/features/input2D.js`, `js/features/simulator.js`, `js/features/three/controls.js`, `js/features/three/keyboard.js`, `js/features/builder/schematic2D.js`, `js/features/builder/scene.js`, `index.html`, and this progress file.
+- **Verification:** Pending.
+
+### [2026-12-02] - Align guided 2D wire dragging and add hover highlight
+
+- **Request:** Fix the guided 2D wire-drag cursor alignment and highlight wires on hover.
+- **Work completed:** Converted pointer coordinates through the SVG screen transform so the live wire endpoint follows the cursor through responsive scaling and viewBox letterboxing. Hovering a wire's existing wide hit area now highlights its visible path in red.
+- **Files changed:** `js/features/input2D.js`, `js/features/renderer2D.js`, `css/base.css`, and this progress file.
+- **Verification:** `node --check` passed for both edited JavaScript files, and `git diff --check` passed. Browser-tested drag preview alignment at desktop and 390px viewport sizes (0px and less than 0.00001px error, respectively), wire hover highlight and color restoration, and removed the temporary test wire.
+
+### [2026-12-02] - Redesign guided 3D components from Build Mode
+
+- **Request:** Redesign the guided Activities 3D components using Build Mode models as a reference.
+- **Work completed:** Matched guided switch rockers to Build Mode's charcoal body and amber indicator, changed the bulb globe to the matching spherical shape while retaining its filament, and simplified the outlet face to the same two-slot layout. Existing beveled edges, circuit behavior, hover highlighting, and label-free 3D models remain.
+- **Files changed:** `js/features/three/scene.js` and this progress file.
+- **Verification:** `node --check js/features/three/scene.js` and `git diff --check` passed. Browser-checked the Series and Mini house 3D scenes; the switch still toggles with a real click.
+
+### [2026-12-02] - Restore guided 3D design and highlight wires
+
+- **Request:** Match the guided Activities 3D design to the supplied reference and highlight wires on hover.
+- **Work completed:** Restored the component plates' dark inset to match the reference board. Guided 3D wires now highlight red on hover and restore their original lit/unlit appearance when the pointer leaves; the pointer cursor appears over wires in Interact mode. 3D labels remain hidden.
+- **Files changed:** `js/features/three/scene.js`, `js/features/three/controls.js`, `js/features/three/state.js`, and this progress file.
+- **Verification:** JavaScript syntax and `git diff --check` passed. Browser-tested the dark-board render, real mouse hover (red highlight and pointer cursor), pointer leave (original color restored), and clicking a wire to remove it. No new errors appeared on the fresh validation page.
+
+### [2026-12-01] - Refine guided 3D lamp and switch
+
+- **Request:** Fix the 3D light bulb and the dark detail on the platform.
+- **Work completed:** Replaced the spherical bulb with a shaped glass profile and visible filament, preserving its lit/off colors and glow. Lightened the platform inset and switch rocker, and added a raised metallic switch stem and cap. 3D labels remain removed.
+- **Files changed:** `js/features/three/scene.js` and this progress file.
+- **Verification:** `node --check js/features/three/scene.js` and `git diff --check` passed. Browser-tested the updated 3D switch; its state changed from off to on after a real click. The page on port 8117 rendered without new console errors; remaining console entries were from older browser checks on other local ports.
+
+### [2026-12-01] - Polish guided 3D models and remove labels
+
+- **Request:** Polish the guided activity 3D components and remove their labels.
+- **Work completed:** Replaced sharp box geometry with subtly rounded, beveled shapes across 3D component models. Removed all 3D text labels, including component names and voltage text; 2D labels remain unchanged.
+- **Files changed:** `js/features/three/scene.js` and this progress file.
+- **Verification:** `node --check` and `git diff --check` passed. Browser-tested the series circuit: models render without text labels, and clicking the 3D switch still toggles it. The browser console had no errors.
+
+### [2026-12-01] - Remove broken 3D component-name labels
+
+- **Request:** Remove the broken label shown on 3D components.
+- **Work completed:** Removed the 3D component-name overlay and its drag-time visibility code. Battery/source face markings and 2D component names are unchanged.
+- **Files changed:** `js/features/builder/scene.js` and this progress file.
+- **Verification:** `node --check` and `git diff --check` passed. Browser-tested a placed lamp in 3D; the component name overlay is no longer visible.
+
+### [2026-12-01] - Style build-mode activity choices
+
+- **Request:** Design the choices in the build-mode Activity dropdown.
+- **Work completed:** Kept the native select control and its keyboard behavior, while giving its options a dark theme, added spacing, and a teal selected state with a subtle hover color.
+- **Files changed:** `css/pages/builder.css` and this progress file.
+- **Verification:** `git diff --check` passed. Browser checks confirmed all five activity choices are present and the selected option computes to the themed teal background. The browser screenshot tool does not capture the native dropdown popup itself.
+
+### [2026-12-01] - Highlight 3D build wires on hover
+
+- **Request:** Make 3D build-mode wires highlight when hovered, like the 2D wires.
+- **Work completed:** Hovering a 3D wire changes it to a bright red highlight and restores its normal appearance when the pointer leaves. In Interact mode, the cursor changes to a pointer over a wire. Existing wire removal remains available.
+- **Files changed:** `js/features/builder/scene.js` and this progress file.
+- **Verification:** `node --check` and `git diff --check` passed. Browser-tested a real mouse hover (wire turns red and cursor changes), moving away (wire color and cursor restore), and clicking a wire in Interact mode (wire is removed). A synthetic pointerdown probe used during test setup triggered a pointer-capture error because it had no active browser pointer; repeating the interaction with a real mouse produced no error.
+
+### [2026-12-01] - Prevent moving components in build-mode 2D
+
+- **Request:** Keep components fixed in the 2D build view while allowing wires and switches to be interacted with.
+- **Work completed:** Removed 2D component movement and selection-on-click; components stay in place when dragged, while switches still toggle on click/tap. Changed the component cursor to avoid suggesting that parts can be moved. 3D movement and empty-space panning remain available.
+- **Files changed:** `js/features/builder/schematic2D.js`, `css/pages/builder.css`, and this progress file.
+- **Verification:** Browser-tested a 2D component drag without position changes, switch toggling, and wire creation. Syntax and whitespace checks passed.
+
+### [2026-12-01] - Match the 2D and 3D build layouts
+
+- **Request:** Make the 2D build UI use the same layout as 3D.
+- **Work completed:** Both views use the same toolbox, workspace, and properties-panel layout. The 2D SVG fills its assigned workspace canvas without the shared SVG maximum-width limit.
+- **Files changed:** `js/features/builder/ui.js`, `css/pages/builder.css`, and this progress file.
+- **Verification:** In a fresh browser at 580px, confirmed the 2D and 3D views use the same two-column layout and workspace width; the SVG fills the 2D canvas. At 320px, the canvas and zoom controls fit without horizontal overflow.
+
+### [2026-12-01] - Add drag-to-connect in build-mode 2D
+
+- **Request:** Allow users to drag a wire between components in the 2D schematic.
+- **Work completed:** Dragging from a terminal now shows a live dashed wire preview and connects on drop over another terminal. Existing click-to-connect remains available; fixed component positions and switch toggling are preserved.
+- **Files changed:** `index.html`, `js/features/builder/schematic2D.js`, `css/pages/builder.css`, and this progress file.
+- **Verification:** Browser-tested a terminal drag that created a wire, confirmed the preview followed the pointer and disappeared on drop, and verified click-to-connect still works. `node --check` and `git diff --check` passed; browser console had no errors.
+
+### [2026-12-01] - Add 2D pan and mouse-wheel zoom
+
+- **Request:** Keep the 2D schematic recoverable when zoomed, with a way to move around and mouse-wheel zoom.
+- **Work completed:** Added background-drag panning and cursor-anchored mouse-wheel zoom while keeping component drag/toggle interactions available.
+- **Files changed:** `index.html`, `js/features/builder/schematic2D.js`, `css/pages/builder.css`, and this progress file.
+- **Verification:** `node --check` passed for the builder JavaScript and `git diff --check` passed. In a fresh browser session, wheel zoom reached 120%, prevented default page scrolling, and kept the cursor point within 0.2 SVG units; dragging empty space changed the view and cleared the panning cursor on release. Also checked that a switch still toggles in 2D; the clean-session browser console had no errors.
+
+### [2026-12-01] - Add zoom controls to build-mode 2D
+
+- **Request:** Add zoom in/out to the 2D schematic.
+- **Work completed:** Added accessible zoom controls with a percentage indicator. Zoom is centered, ranges from 69% to 207%, and the controls disable at each limit.
+- **Files changed:** `index.html`, `js/features/builder/index.js`, `js/features/builder/schematic2D.js`, `css/pages/builder.css`, and this progress file.
+- **Verification:** JavaScript syntax and `git diff --check` passed. Browser-tested zoom in/out, both limits, return to 100%, and confirmed controls fit within the 2D workspace at 320px; no browser console errors.
+
+### [2026-12-01] - Prevent label overlap in build-mode 2D
+
+- **Request:** Fix overlapping text in the build-mode 2D schematic.
+- **Work completed:** Long component names now wrap into centered lines inside their component boxes, and decorative name prefixes are omitted from the schematic labels so terminal labels stay clear.
+- **Files changed:** `js/features/builder/schematic2D.js`, `css/pages/builder.css`, and this progress file.
+- **Verification:** `node --check` and `git diff --check` passed. Browser-tested a power source, two three-way switches, and a lamp in 2D; long labels wrapped and no component-label bounding boxes overlapped terminal labels.
+
+### [2026-12-01] - Use supplied hero icon assets
+
+- **Request:** Use the provided icon files from the assets folder for the hero features.
+- **Work completed:** Replaced the inline hero SVGs with the provided guided activities, instant feedback, and Build Mode PNG assets; kept them decorative and fitted them to the existing icon size.
+- **Files changed:** `index.html`, `css/pages/home-theme.css`, `css/pages/home-shell.css`, `css/responsive.css`, and this progress file.
+- **Verification:** Confirmed in the browser that all three PNGs load at desktop and 320px widths, render at the existing icon size, and remain in the one-row mobile grid; `git diff --check` passed.
+
+### [2026-12-01] - Match landing page feature icons
+
+- **Request:** Replace the hero feature icons with the reference icons.
+- **Work completed:** Replaced the guided-activities, instant-feedback, and Build Mode symbols with a compass, lightning bolt, and crossed tools, respectively.
+- **Files changed:** `index.html` and this progress file.
+- **Verification:** Browser-checked the rendered hero icons at desktop width; `git diff --check` passed.
+
+### [2026-12-01] - Add Build Mode to landing page highlights
+
+- **Request:** Add information about Build Mode beside the existing hero highlights.
+- **Work completed:** Added a matching Build Mode icon and label, and adjusted the narrow-screen hero grid to fit all three highlights.
+- **Files changed:** `index.html`, `css/pages/home-theme.css`, and this progress file.
+- **Verification:** At a 320px browser viewport, confirmed all three highlights render in evenly sized columns on one row, with the Build Mode label visible.
+
+### [2026-12-01] - Update build-mode circuits automatically
+
+- **Request:** Remove the build-mode Simulate button and keep component behavior current when users interact with the circuit.
+- **Work completed:** Removed the Simulate button. Build mode now recalculates circuit state after model changes and when a build opens or is restored, so lamp and switch behavior updates without a manual simulation step.
+- **Files changed:** `index.html`, `js/features/builder/index.js`, `js/features/builder/ui.js`, and this progress file.
+- **Verification:** `node --check` passed for the edited builder JavaScript and `git diff --check` passed. Browser-tested build mode: the Simulate button is absent; the initial status reports the missing components; after placing all four series components and connecting four wires, toggling the switch immediately lights both lamps and reports a simulated circuit; toggling it off immediately turns both lamps off and reports an open circuit. The browser console had no errors during the interaction.
+
+### [2026-11-30] - Fix 2D build-mode wiring in View mode
+
+- **Request:** Fix being unable to connect wires in build mode's 2D view.
+- **Work completed:** The 2D schematic previously inherited the 3D View/Interact gate: terminal clicks, wire removal, and component movement were ignored while the default View mode was active. 2D now always accepts terminal clicks to connect wires, wire clicks to remove wires, and component drag/toggle/select, while 3D keeps View mode for camera-only dragging.
+- **Files changed:** `js/features/builder/schematic2D.js` and this progress file.
+- **Verification:** `node --check` passed for the builder JavaScript files and `git diff --check` passed for the edited files. A headless Chrome reproduction clicked two component terminals in default View mode: before the fix, zero wires were created; after the fix, one wire was created with the message "Wire connected." An end-to-end headless Chrome run opened build mode, switched to 2D, placed a battery and lamp with real mouse clicks, connected terminals (wire count 0 → 1), rejected a duplicate connection, and removed the wire by clicking it (count 1 → 0) while View mode stayed active.
 
 ### [2026-11-30] - Match activity wire drag to build mode cursor
 
@@ -834,3 +1045,72 @@ ode --check script.js passed; CSS edits confirmed in place. Not yet browser-test
 - **Work completed:** Added explicit styles for the dialog buttons, since they sit outside the builder container and do not inherit its toolbar button rules. The cancel action now uses the builder's dark blue surface; the destructive action uses a muted red treatment. Added hover, focus, and reduced-motion handling.
 - **Files changed:** `css/pages/builder.css`, `PROJECT_PROGRESS.md`.
 - **Verification:** CSS changes reviewed; not browser-tested.
+
+## Build Clear Save Confirmation Design (2026-11-30)
+
+- **Request:** Apply the designed confirmation to Clear Save in build mode.
+- **Work completed:** Clear Save now opens the shared styled dialog with activity-specific wording. Confirming removes only that activity's saved copy and keeps the current workspace unchanged; cancel leaves the save intact.
+- **Files changed:** `js/features/builder/index.js`, `PROJECT_PROGRESS.md`.
+- **Verification:** `node --check js/features/builder/index.js` and `git diff --check` passed. Browser-tested interaction remains unverified.
+
+## Build Mode 2D Curved Wire Style (2026-12-02)
+
+- **Request:** Match Build Mode 2D wire curves to the supplied smooth-circuit reference.
+- **Work completed:** Removed the oversized perimeter detour option. Build Mode 2D now uses smooth curved wire paths for the loop, including rounded routes around the outer components.
+- **Files changed:** `js/features/builder/schematic2D.js`, `PROJECT_PROGRESS.md`.
+- **Verification:** Browser-tested a synthetic four-wire loop, but it did not reproduce the terminal orientation in the user's screenshot. The follow-up below records the actual fix.
+
+## Build Mode 2D Battery Terminal Projection (2026-12-02)
+
+- **Cause:** The 2D projection mirrored component positions but left the battery terminals on their original sides. This sent valid wires around the wrong side of components. The router also used outer loops for horizontally separated terminals that happened to share a side.
+- **Work completed:** Mirrored the battery terminal sides to match its 3D polarity layout and reserved outer-side curves for connections that are primarily vertical. Horizontal connections now use compact smooth curves.
+- **Files changed:** `js/features/builder/schematic2D.js`, `PROJECT_PROGRESS.md`.
+- **Verification:** Browser-tested the intended four-wire series loop. Battery `+` appears on the right, all four curves stay clear of component cards and one another, the open switch leaves lamps off, and closing it lights both lamps. `node --check js/features/builder/schematic2D.js` and `git diff --check` passed.
+- **Remaining work:** None for this issue.
+
+### [2026-12-02] - Simplify Build Mode 2D wire paths
+
+- **Request:** Restyle Build Mode 2D wires as gentle, single arcs with general overlap/component avoidance; preserve circuit data and simulation. Scope clarified to Build Mode only.
+- **Work completed:** Added `getWirePath()` and `resolveWireOverlaps()` helpers in `js/features/builder/schematic2D.js`. Build Mode wires use candidate curves scored against prior routes and component rectangles. Paths render behind component bodies and terminals. Wire strokes stay the same screen width while zooming and highlight on hover without changing path geometry. No circuit data, terminal IDs, component placement, or simulation code was changed for this task.
+- **Files changed for this task:** `js/features/builder/schematic2D.js`, `css/pages/builder.css`, and this progress entry.
+- **Verification:** `node --check js/features/builder/schematic2D.js` passed. The follow-up below verifies endpoint alignment and component clearance on the standard series loop.
+- **Remaining work:** Dense many-wire, close-component, shared-terminal, hover, preview, and zoom scenarios still need broader routing QA.
+
+### [2026-12-02] - Keep Build Mode wires connected and clear of components
+
+- **Request:** Make wires visibly connect to their selected terminal dots without obscuring components.
+- **Cause:** Build Mode used a separate quadratic curve that did not guarantee the wire left or approached each terminal from its outward-facing side.
+- **Work completed:** Reused the shared cubic `wirePath2D()` renderer for Build Mode routes and drag previews. Existing SVG ordering keeps wires underneath component bodies and terminal dots.
+- **Files changed for this task:** `js/features/builder/schematic2D.js`, `PROJECT_PROGRESS.md`.
+- **Verification:** Browser-checked all four standard-series wire endpoints against their terminal-dot coordinates (all matched), confirmed paths are rendered below component groups with no component collisions or wire intersections, and verified the switch-off/open and switch-on/lit states. `node --check` and `git diff --check` passed.
+- **Remaining work:** Broader dense/shared-terminal routing scenarios remain untested.
+
+### [2026-12-02] - Keep routed wires inside the 2D workspace
+
+- **Request:** Ensure connected wires remain visible to their terminal dots without covering components.
+- **Cause:** The 2D view box was fitted to component cards only, so outward curves could be clipped at the canvas edges.
+- **Work completed:** The 2D view box now includes the sampled bounds of routed wire curves, while paths remain behind component cards and terminal dots.
+- **Files changed for this task:** `js/features/builder/schematic2D.js`, `PROJECT_PROGRESS.md`.
+- **Verification:** Browser screenshot showed the complete four-wire loop. All four paths remained inside the view box, reached their terminal dots, and had no sampled points inside component cards or overlaps.
+- **Remaining work:** Broader dense/shared-terminal routing scenarios remain untested.
+
+### [2026-12-02] - Tune Build Mode curves to the supplied reference
+
+- **Request:** Match the Build Mode 2D wire silhouette to the supplied image, with shallow top/bottom arcs and fuller outward turns on the sides.
+- **Work completed:** Added a configurable outer-turn bow ratio. The shared path helper uses it when terminal sides match and the wire is mostly vertical; other connections keep the gentler standard bow. The resolver uses the same geometry rule when testing lanes. This remains circuit-agnostic and does not alter connections or simulation.
+- **Files changed:** `js/features/builder/schematic2D.js`, `PROJECT_PROGRESS.md`.
+- **Verification:** JavaScript syntax and `git diff --check` passed. Browser visual comparison remains unverified.
+
+### [2026-12-02] - Keep Build Mode wires attached and behind components
+
+- **Request:** Ensure each Build Mode 2D wire visibly reaches its terminal dot while staying behind component cards.
+- **Work completed:** Made the SVG wire layer explicit and append it before all component groups. Wire paths are created from the same `terminalPos()` centers used for projected terminals; component markup then draws the opaque card and terminal dots above each path. The line therefore runs to the dot center while its visible end meets the dot edge.
+- **Files changed:** `js/features/builder/schematic2D.js`, `PROJECT_PROGRESS.md`.
+- **Verification:** `node --check js/features/builder/schematic2D.js` and `git diff --check` passed. Browser visual inspection was not available.
+
+### [2026-12-02] - Match the activity component list to the reference
+
+- **Request:** Restyle the Build Mode activity components list to match the supplied compact panel reference.
+- **Work completed:** Replaced wide miniature schematic previews in the activity palette with compact, decorative component symbols, keeping each item's readable name and remaining quantity. The existing activity subtitle, goal, ordered steps, and tip remain in their current semantic order and continue to come from the selected activity data.
+- **Files changed:** `js/features/builder/ui.js`, `css/pages/builder.css`, `PROJECT_PROGRESS.md`.
+- **Verification:** `node --check js/features/builder/ui.js` and `git diff --check` passed. Browser visual review was not performed.

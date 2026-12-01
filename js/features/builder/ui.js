@@ -10,6 +10,16 @@ import {
   setArmedBuildComponent,
 } from "../../core/buildModel.js";
 
+const BUILD_COMPONENT_SYMBOLS = {
+  bat: "🔋",
+  src: "⚡",
+  sw: "🔘",
+  sw3: "🔘",
+  lamp: "💡",
+  brk: "🎚️",
+  out: "🔌",
+};
+
 const transparentDragImage = new Image();
 transparentDragImage.src = "data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///ywAAAAAAQABAAACAUwAOw==";
 
@@ -35,7 +45,16 @@ export function renderBuilder() {
   getBuildPalette(buildState.activityIndex).forEach((item) => {
     const placed = countPlacedComponents(item.type);
     const remaining = item.limit - placed;
-    const button = createButton(`${item.label} (${remaining} left)`, "builder-palette-item");
+    const button = createButton("", "builder-palette-item");
+    const icon = document.createElement("span");
+    icon.className = "builder-palette-symbol";
+    icon.setAttribute("aria-hidden", "true");
+    icon.textContent = BUILD_COMPONENT_SYMBOLS[item.type] || "⚙️";
+    button.appendChild(icon);
+    const label = document.createElement("span");
+    label.className = "builder-palette-label";
+    label.textContent = `${item.label} (${remaining} left)`;
+    button.appendChild(label);
     button.disabled = !canPlaceComponent(item.type);
     button.dataset.componentType = item.type;
     button.draggable = remaining > 0;
@@ -119,7 +138,6 @@ export function renderBuilder() {
   $("buildRedo").disabled = buildState.history.redo.length === 0;
   $("buildDelete").disabled = !buildState.selectedId;
   $("buildRotate").disabled = !buildState.selectedId;
-  $("buildSimulate").disabled = buildState.components.length === 0;
   $("buildSave").disabled = false;
   $("buildSave").textContent = hasSave ? "Save (Saved)" : "Save";
   $("buildClearSave").disabled = !hasSave;

@@ -1,22 +1,18 @@
 import { ACTS } from "../config/activities.js";
-import { CX, W } from "../config/constants.js";
+import { CX } from "../config/constants.js";
 import { simState } from "../core/state.js";
+import { terminalPosition2D, wirePath2D } from "./component2D.js";
 
 export const comp = (id) => ACTS[simState.cur].comps.find((c) => c.id === id);
 
 export function pos(id) {
   const [c, t] = id.split(".");
-  const co = comp(c),
-    tm = co.terms.find((x) => x.n === t);
-  return { x: CX + (tm.s === "l" ? -W / 2 : W / 2), y: co.y + tm.dy, s: tm.s };
+  const co = comp(c);
+  return terminalPosition2D(co, t, CX, co.y);
 }
 
 export function path(a, b) {
-  const p = pos(a),
-    q = pos(b),
-    d1 = p.s === "l" ? -55 : 55,
-    d2 = q.s === "l" ? -55 : 55;
-  return `M${p.x} ${p.y}C${p.x + d1} ${p.y} ${q.x + d2} ${q.y} ${q.x} ${q.y}`;
+  return wirePath2D(pos(a), pos(b));
 }
 
 export function nameOf(id) {

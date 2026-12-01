@@ -245,17 +245,6 @@ body {
   white-space: nowrap;
 }
 
-.highlight-icon {
-  color: var(--cyan);
-  font-size: 2rem;
-  font-weight: 800;
-  line-height: 1;
-}
-
-.bolt-icon {
-  font-size: 2.5rem;
-}
-
 .hero-visual {
   min-width: 0;
   margin: 0;

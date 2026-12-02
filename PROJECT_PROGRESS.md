@@ -1135,3 +1135,10 @@ ode --check script.js passed; CSS edits confirmed in place. Not yet browser-test
 - **Work completed:** Moved the charcoal-track/light-gray-thumb design to the document root scrollbar in `css/base.css`, so the viewport scrollbar receives the styling. Removed the unused sidebar-only scrolling constraint and scrollbar styling.
 - **Files changed:** `css/base.css`, `css/pages/builder.css`, `PROJECT_PROGRESS.md`.
 - **Verification:** `git diff --check` passed. Browser visual review was not performed.
+
+### [2026-12-02] - Apply the scrollbar design across scrollable elements
+
+- **Request:** Extend the scrollbar design to all scrollbars in the app.
+- **Work completed:** Applied the charcoal track and rounded gray thumb to all scrollable elements, including horizontal scrollbars and scrollbar corners, using standard scrollbar properties and WebKit scrollbar selectors.
+- **Files changed:** `css/base.css`, `PROJECT_PROGRESS.md`.
+- **Verification:** `git diff --check` passed. Browser visual review was not performed.
